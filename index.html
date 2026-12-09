@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- iPhone Safari PWA 全螢幕與桌面圖示設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="神戶任務地圖" />
+  <meta name="theme-color" content="#dbeafe" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='82' r='48' fill='%23fef3c7' stroke='%23ffffff' stroke-width='6'/%3E%3Cpath d='M90 42 L99 68 L126 68 L104 84 L112 110 L90 94 L68 110 L76 84 L54 68 L81 68 Z' fill='%23f59e0b' stroke='%2392400e' stroke-width='4' stroke-linejoin='round'/%3E%3Ctext x='90' y='156' font-family='sans-serif' font-size='22' font-weight='900' fill='%23ffffff' text-anchor='middle'%3E神戶・岡山%3C/text%3E%3C/svg%3E" />
+  <title>神戶・岡山 7日冒險任務地圖 (RPG Quest Map)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #dbeafe;
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1e293b;
+    }
+
+    /* 隱藏捲軸但保留橫向滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Leaflet 地圖容器 */
+    #leaflet-map {
+      width: 100%;
+      height: 100%;
+      background-color: #dbeafe;
+      z-index: 10;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.8) !important;
+    }
+
+    /* 任務節點圖釘 */
+    .quest-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.32);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .quest-pin.is-active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35), 0 6px 14px rgba(15, 23, 42, 0.4);
+      animation: pinPulse 1.6s ease-in-out infinite;
+    }
+    .quest-pin.is-done {
+      background-color: #10b981 !important;
+    }
+
+    @keyframes pinPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 6px 14px rgba(15, 23, 42, 0.38); }
+      50% { box-shadow: 0 0 0 11px rgba(245, 158, 11, 0.1), 0 6px 14px rgba(15, 23, 42, 0.38); }
+    }
+
+    /* 一家三口角色動畫與柔光陣（嚴格 pointer-events: none 避免阻擋點擊） */
+    @keyframes chibiBounce {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-5px) scale(0.98, 1.03); }
+    }
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 0.55; }
+    }
+    @keyframes floatSparkle {
+      0% { transform: translateY(2px) scale(0.75); opacity: 0; }
+      30% { opacity: 1; }
+      80% { opacity: 0.9; }
+      100% { transform: translateY(-16px) scale(1.1); opacity: 0; }
+    }
+
+    .family-marker-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .family-svg-box {
+      position: relative;
+      animation: chibiBounce 1.15s ease-in-out infinite;
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 5px 8px rgba(74, 50, 40, 0.28));
+      pointer-events: none;
+    }
+    .family-sparkles {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 22px;
+      pointer-events: none;
+    }
+    .sparkle-item {
+      position: absolute;
+      font-size: 11px;
+      line-height: 1;
+      animation: floatSparkle 2.3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .sparkle-item.s1 { left: 8px; top: 4px; animation-delay: 0s; }
+    .sparkle-item.s2 { right: 8px; top: 2px; animation-delay: 1.1s; }
+
+    .family-aura {
+      width: 76px;
+      height: 18px;
+      background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.92) 0%, rgba(245, 158, 11, 0.36) 55%, rgba(251, 191, 36, 0) 78%);
+      border: 1.5px solid rgba(255, 251, 235, 0.92);
+      border-radius: 50%;
+      margin-top: -8px;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.58);
+      animation: auraPulse 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .family-speech-bubble {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.98);
+      color: #3f2a21;
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      font-weight: 800;
+      width: max-content;
+      max-width: 230px;
+      white-space: normal;
+      word-break: break-word;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(74, 50, 40, 0.18);
+      pointer-events: none;
+    }
+    .family-speech-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #f59e0b transparent transparent transparent;
+    }
+
+    /* GPS 使用者脈衝藍點 */
+    @keyframes gpsPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.38); }
+      50% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0.1); }
+    }
+    .gps-dot {
+      width: 18px;
+      height: 18px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      animation: gpsPulse 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* 飄浮提示 */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.92); }
+      15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+    }
+    .exp-toast {
+      position: fixed;
+      top: 114px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      pointer-events: none;
+      animation: toastPop 2.4s ease forwards;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* iPhone 底部安全區預留（確保最下方支線選項輕鬆好點） */
+    .safe-bottom-pad {
+      padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* 離線 SVG 遊戲地圖節點 */
+    .svg-node-group {
+      cursor: pointer;
+    }
+    .svg-node-group:hover .svg-node-circle {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden select-none">
+
+  <!-- ================= 超可愛 2 頭身日系貼紙風一家三口 SVG 模板 ================= -->
+  <template id="family-svg-template">
+    <svg width="86" height="74" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="dadCoatGrad" x1="10" y1="62" x2="48" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#335C8E"/>
+          <stop offset="100%" stop-color="#193354"/>
+        </linearGradient>
+        <linearGradient id="momCoatGrad" x1="92" y1="62" x2="130" y2="108" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F2D3B3"/>
+          <stop offset="100%" stop-color="#CC9A6B"/>
+        </linearGradient>
+        <linearGradient id="girlCoatGrad" x1="48" y1="70" x2="92" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FF9EB5"/>
+          <stop offset="100%" stop-color="#F46B8E"/>
+        </linearGradient>
+        <linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3A2218"/>
+          <stop offset="65%" stop-color="#5C3626"/>
+          <stop offset="100%" stop-color="#9A6248"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 左側：爸爸（海軍藍格紋羽絨衣・米白圍巾・復古相機） -->
+      <ellipse cx="22" cy="109" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
+      <ellipse cx="38" cy="109" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
+      <path d="M13 72C13 64 47 64 47 72L49 102C49 105.5 46 108 42 108H18C14 108 11 105.5 11 102L13 72Z" fill="url(#dadCoatGrad)" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M14 82H46M13 94H47M24 70V106M36 70V106" stroke="#93C5FD" stroke-width="1.2" opacity="0.32" stroke-linecap="round"/>
+      <path d="M44 76Q50 80 53 85" stroke="#2B507E" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M44 76Q50 80 53 85" stroke="#4A2E20" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M17 69L39 92" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="31" y="86" width="13" height="9.5" rx="2.8" fill="#334155" stroke="#4A2E20" stroke-width="2"/>
+      <circle cx="37.5" cy="90.8" r="3" fill="#E2E8F0" stroke="#4A2E20" stroke-width="1.5"/>
+      <circle cx="41.5" cy="88.3" r="1" fill="#FDE047"/>
+      <rect x="14" y="61" width="32" height="10.5" rx="5.2" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
+      <path d="M36 69L38 80" stroke="#FEF3C7" stroke-width="7" stroke-linecap="round"/>
+      <path d="M36 69L38 80" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="30" cy="43" r="19" fill="#FFE4CA" stroke="#4A2E20" stroke-width="2.6"/>
+      <path d="M10.5 41C9.5 21 21 15 31 16C42 15 50 22 49.5 41C44 31 38 29 33 32C27 28 20 31 15.5 34.5C13 36.5 11.5 39 10.5 41Z" fill="#4A2E20" stroke="#4A2E20" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M19 23Q27 19.5 35 22.5" stroke="#8C624D" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="22.5" cy="44.5" rx="3.4" ry="3.8" fill="url(#eyeGrad)"/>
+      <circle cx="21.4" cy="43" r="1.35" fill="#FFFFFF"/>
+      <circle cx="23.6" cy="46" r="0.7" fill="#FFFFFF"/>
+      <ellipse cx="37.5" cy="44.5" rx="3.4" ry="3.8" fill="url(#eyeGrad)"/>
+      <circle cx="36.4" cy="43" r="1.35" fill="#FFFFFF"/>
+      <circle cx="38.6" cy="46" r="0.7" fill="#FFFFFF"/>
+      <ellipse cx="17.2" cy="49.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.75"/>
+      <ellipse cx="42.8" cy="49.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.75"/>
+      <path d="M26 51.5Q30 55.2 34 51.5" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- 右側：媽媽（暖駝色雙排扣大衣・酒紅圍巾・金色髮夾） -->
+      <ellipse cx="102" cy="109" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
+      <ellipse cx="118" cy="109" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
+      <path d="M89 44C89 20 131 20 131 44V63C131 69 125 71 120 68H100C95 71 89 69 89 63V44Z" fill="#8B5A3C" stroke="#4A2E20" stroke-width="2.6"/>
+      <path d="M96 76Q90 80 87 85" stroke="#DEB084" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M96 76Q90 80 87 85" stroke="#4A2E20" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M94 71C94 64 126 64 126 71L129 102C129 105.5 126.5 108 122.5 108H97.5C93.5 108 91 105.5 91 102L94 71Z" fill="url(#momCoatGrad)" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="105" cy="83" r="1.8" fill="#6B4423"/>
+      <circle cx="115" cy="83" r="1.8" fill="#6B4423"/>
+      <circle cx="105" cy="93" r="1.8" fill="#6B4423"/>
+      <circle cx="115" cy="93" r="1.8" fill="#6B4423"/>
+      <rect x="95" y="61" width="30" height="10" rx="5" fill="#9F1239" stroke="#4A2E20" stroke-width="2.4"/>
+      <path d="M102 69L100 80" stroke="#9F1239" stroke-width="6.8" stroke-linecap="round"/>
+      <circle cx="110" cy="44" r="18.5" fill="#FFE8D2" stroke="#4A2E20" stroke-width="2.6"/>
+      <path d="M92 42C93 24 127 24 128 42C121 34 114 31 109 34C102 31 96 35 92 42Z" fill="#8B5A3C" stroke="#4A2E20" stroke-width="2.2"/>
+      <path d="M100 26.5Q110 23 120 26.5" stroke="#C48F6C" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="118.5" y="33" width="8.5" height="3.2" rx="1.6" transform="rotate(20 118.5 33)" fill="#FBBF24" stroke="#4A2E20" stroke-width="1.4"/>
+      <ellipse cx="102.8" cy="45.5" rx="3.4" ry="3.8" fill="url(#eyeGrad)"/>
+      <circle cx="101.7" cy="44" r="1.35" fill="#FFFFFF"/>
+      <circle cx="103.9" cy="47" r="0.7" fill="#FFFFFF"/>
+      <ellipse cx="117.2" cy="45.5" rx="3.4" ry="3.8" fill="url(#eyeGrad)"/>
+      <circle cx="116.1" cy="44" r="1.35" fill="#FFFFFF"/>
+      <circle cx="118.3" cy="47" r="0.7" fill="#FFFFFF"/>
+      <ellipse cx="97.5" cy="50.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.8"/>
+      <ellipse cx="122.5" cy="50.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.8"/>
+      <path d="M106.2 52.2Q110 55.8 113.8 52.2" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- 正中央主角：小女孩（米白小熊耳毛線帽・雙馬尾・草莓粉毛領大衣・黃色小包） -->
+      <ellipse cx="62.5" cy="110" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
+      <ellipse cx="77.5" cy="110" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
+      <circle cx="52.5" cy="85" r="4.6" fill="#FFEBD8" stroke="#4A2E20" stroke-width="2.2"/>
+      <circle cx="87.5" cy="85" r="4.6" fill="#FFEBD8" stroke="#4A2E20" stroke-width="2.2"/>
+      <path d="M55 75C55 69 85 69 85 75L89.5 104C89.5 107 87 109 83.5 109H56.5C53 109 50.5 107 50.5 104L55 75Z" fill="url(#girlCoatGrad)" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M55 74C58.5 68.5 81.5 68.5 85 74C83 80 57 80 55 74Z" fill="#FFFDF5" stroke="#4A2E20" stroke-width="2.2"/>
+      <path d="M60 76L78 96" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="72" y="90" width="11" height="9.5" rx="3.5" fill="#FDE047" stroke="#4A2E20" stroke-width="1.9"/>
+      <path d="M73 93.5Q77.5 96.5 82 93.5" stroke="#4A2E20" stroke-width="1.4" fill="none"/>
+      <path d="M51 58C43 57 41 65 46 68C50 70 54 66 53 62Z" fill="#59352C" stroke="#4A2E20" stroke-width="2.3"/>
+      <path d="M89 58C97 57 99 65 94 68C90 70 86 66 87 62Z" fill="#59352C" stroke="#4A2E20" stroke-width="2.3"/>
+      <circle cx="53" cy="57" r="2.7" fill="#FB7185" stroke="#4A2E20" stroke-width="1.4"/>
+      <circle cx="87" cy="57" r="2.7" fill="#FB7185" stroke="#4A2E20" stroke-width="1.4"/>
+      <circle cx="70" cy="55" r="17.5" fill="#FFEBD8" stroke="#4A2E20" stroke-width="2.6"/>
+      <path d="M53.5 51C55 39 85 39 86.5 51C81 48.5 76 48 70 49.5C64 48 59 48.5 53.5 51Z" fill="#59352C" stroke="#4A2E20" stroke-width="2"/>
+      <circle cx="56" cy="33.5" r="6.2" fill="#FFFBEB" stroke="#4A2E20" stroke-width="2.4"/>
+      <circle cx="56" cy="33.5" r="3" fill="#FDE68A"/>
+      <circle cx="84" cy="33.5" r="6.2" fill="#FFFBEB" stroke="#4A2E20" stroke-width="2.4"/>
+      <circle cx="84" cy="33.5" r="3" fill="#FDE68A"/>
+      <circle cx="70" cy="27.5" r="4.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.2"/>
+      <path d="M52 47.5C53 31.5 87 31.5 88 47.5Z" fill="#FFFDF5" stroke="#4A2E20" stroke-width="2.5"/>
+      <rect x="51" y="44.5" width="38" height="6.8" rx="3.4" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.3"/>
+      <ellipse cx="63" cy="57" rx="3.7" ry="4.2" fill="url(#eyeGrad)"/>
+      <circle cx="61.7" cy="55.3" r="1.5" fill="#FFFFFF"/>
+      <circle cx="64.3" cy="58.7" r="0.8" fill="#FFFFFF"/>
+      <ellipse cx="77" cy="57" rx="3.7" ry="4.2" fill="url(#eyeGrad)"/>
+      <circle cx="75.7" cy="55.3" r="1.5" fill="#FFFFFF"/>
+      <circle cx="78.3" cy="58.7" r="0.8" fill="#FFFFFF"/>
+      <ellipse cx="57.2" cy="61.5" rx="4" ry="2.2" fill="#FB7185" opacity="0.84"/>
+      <ellipse cx="82.8" cy="61.5" rx="4" ry="2.2" fill="#FB7185" opacity="0.84"/>
+      <path d="M66.2 63Q68.1 65.5 70 63Q71.9 65.5 73.8 63" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </template>
+
+  <!-- ================= 1. 頂部 2 列 RPG 狀態列（專為 iPhone 390px 防重疊設計） ================= -->
+  <header class="shrink-0 z-[500] bg-white/95 backdrop-blur-md border-b border-sky-200 shadow-sm pt-[env(safe-area-inset-top,0px)]">
+    <div class="px-2.5 sm:px-3 py-2 flex flex-col gap-2">
+      <!-- Row 1: LV + 可愛頭像 + 獨立 EXP 條 + 右側按鈕群 -->
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <div id="lv-badge" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-black text-[11px] sm:text-xs shadow-sm shrink-0 border border-amber-200">
+            LV.1
+          </div>
+          <div id="header-family-avatar" class="w-10 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="min-w-0 flex-1 max-w-[110px] sm:max-w-[180px]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] sm:text-[11px] font-extrabold text-slate-700 truncate">EXP</span>
+              <span id="exp-text" class="text-[10px] sm:text-[11px] font-black text-amber-600 tabular-nums shrink-0">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-300 mt-0.5">
+              <div id="exp-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側控制按鈕 -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="engine-toggle-btn" type="button" class="px-2 py-1.5 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition active:scale-95 whitespace-nowrap cursor-pointer">
+            🗺️ 街道
+          </button>
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-300">
+            <button id="mode-sim-btn" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-extrabold transition bg-amber-500 text-white cursor-pointer" title="模擬漫遊模式">
+              🎮 模擬
+            </button>
+            <button id="mode-gps-btn" type="button" class="px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer" title="真實 GPS 定位">
+              📍 GPS
+            </button>
+          </div>
+          <button id="open-reset-btn" type="button" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 border border-slate-300 transition active:scale-95 cursor-pointer" title="重置進度">
+            ↺
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: 橫向捲動 Day 1 – Day 7 膠囊分頁 -->
+      <div id="day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- JS 動態生成 -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 主區域：地圖 + 任務 HUD 抽屜 ================= -->
+  <div class="flex-1 flex flex-col md:flex-row min-h-0 relative overflow-hidden">
+
+    <!-- 左側 / 上方：雙引擎地圖區 -->
+    <div id="map-wrapper" class="relative flex-1 min-h-0 bg-[#dbeafe]">
+      <!-- Engine A: Leaflet 免金鑰真實地圖 -->
+      <div id="leaflet-map"></div>
+
+      <!-- Engine B: 100% 離線互動式 SVG 遊戲地圖 -->
+      <div id="svg-map-wrap" class="hidden w-full h-full relative overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50">
+        <svg id="svg-game-map" class="w-full h-full" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- 左上角地圖模式標籤 -->
+      <div id="engine-badge" class="pointer-events-none absolute top-3 left-3 z-[200] bg-white/95 text-slate-700 border border-sky-200 px-2.5 py-1 rounded-lg text-[10px] font-extrabold shadow-xs">
+        🗺️ 街道地圖 (Esri)
+      </div>
+
+      <!-- 右上角「本日全覽」縮放按鈕 -->
+      <button id="fit-bounds-btn" type="button" class="absolute top-3 right-3 z-[200] bg-white/95 hover:bg-sky-50 text-slate-800 border border-sky-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-xs active:scale-95 transition cursor-pointer">
+        🎯 本日全覽
+      </button>
+    </div>
+
+    <!-- 右側 (桌機) / 下方 (手機)：可收合 RPG 任務 HUD 面板 -->
+    <aside id="hud-panel" class="shrink-0 w-full md:w-[420px] lg:w-[450px] h-[54%] md:h-full bg-white border-t-2 md:border-t-0 md:border-l border-sky-200 flex flex-col z-[500] shadow-[0_-6px_20px_rgba(15,23,42,0.12)] transition-all duration-300">
+      <!-- HUD 頂部控制列 -->
+      <div class="shrink-0 flex items-center justify-between px-3.5 py-2 bg-sky-50 border-b border-sky-200">
+        <div class="flex items-center gap-1.5">
+          <button id="tab-detail-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer">
+            🎯 任務詳情
+          </button>
+          <button id="tab-list-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+            📋 本日關卡
+          </button>
+        </div>
+
+        <button id="drawer-toggle-btn" type="button" class="md:hidden px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-white text-sky-800 border border-sky-300 shadow-2xs cursor-pointer">
+          🔽 收合看地圖
+        </button>
+      </div>
+
+      <!-- HUD 可捲動內容區 -->
+      <div id="hud-scroll-body" class="flex-1 overflow-y-auto p-3.5 sm:p-4 safe-bottom-pad md:pb-6 space-y-3 bg-white">
+        <!-- JS 動態渲染 -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= 重置確認彈窗（取代 confirm()） ================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-[950] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-xs w-full p-5 text-center space-y-3">
+      <div class="text-3xl">🔄</div>
+      <h3 class="text-base font-black text-slate-900">重置全部冒險進度？</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">將會清除所有已通關的主線任務、支線美食勾選紀錄與 EXP 經驗值，回到 Day 1 重新出發。</p>
+      <div class="flex items-center gap-2 pt-2">
+        <button id="cancel-reset-btn" type="button" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          取消
+        </button>
+        <button id="confirm-reset-btn" type="button" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
+          確定重置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 主程式邏輯 ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ================= 1. 完整 7 日行程任務資料 (12/13 - 12/19) =================
+      const TRIP_DATA = [
+        {
+          day: 1,
+          date: '12/13 (日)',
+          shortTitle: '三宮・umie',
+          area: '三宮地區・神戶港聖誕市集',
+          quests: [
+            {
+              id: 'd1-q1',
+              title: '神戶機場 ➔ Daiwa 飯店 Check-in',
+              time: '08:20 登機 / 11:45 抵達',
+              coords: [34.6328, 135.2239],
+              svgPos: [620, 420],
+              lineColor: '#009999',
+              lineName: 'Port Liner ポートライナー',
+              fromCode: 'P09',
+              fromJp: '神戸空港',
+              fromKana: 'こうべくうこう',
+              toCode: 'P01',
+              toJp: '三宮',
+              toKana: 'さんのみや',
+              direction: '往三宮（三宮行き）',
+              duration: '18 分鐘｜¥340',
+              exitInfo: '航廈 2F 連通道直結；抵達三宮出站步行 5–7 分至 Daiwa 飯店寄放行李。',
+              warning: '',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！我們到神戶了，搭捷運去飯店囉！' },
+              navQuery: 'Daiwa Roynet Hotel Kobe Sannomiya',
+              sideQuests: [
+                { id: 'd1-q1-s1', text: '08:20 登機 ➔ 11:45 降落神戶機場' },
+                { id: 'd1-q1-s2', text: 'Daiwa 飯店 Check-in / 寄放行李' }
+              ]
+            },
+            {
+              id: 'd1-q2',
+              title: '三宮站美食逛街巡禮',
+              time: '午後漫步',
+              coords: [34.6913, 135.1932],
+              svgPos: [500, 220],
+              lineColor: '#64748b',
+              lineName: '徒歩（三宮中心街～元町）',
+              fromCode: '步行',
+              fromJp: 'Daiwa 飯店',
+              fromKana: 'さんのみや',
+              toCode: '步行',
+              toJp: '三宮中心街・元町',
+              toKana: 'もとまち',
+              direction: '沿三宮中心街往西漫步',
+              duration: '步行 3–12 分鐘',
+              exitInfo: '全天候遮雨棚商店街，一路逛到元町森谷商店與 MUJI 神戶 BAL。',
+              warning: '',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: 'Harbs 千層蛋糕跟森谷可樂餅一定要吃到！' },
+              navQuery: 'Moriya Shoten Motomachi Kobe',
+              sideQuests: [
+                { id: 'd1-q2-s1', text: 'Harbs 千層蛋糕' },
+                { id: 'd1-q2-s2', text: 'Manneken 鬆餅' },
+                { id: 'd1-q2-s3', text: '本神戶肉森谷商店（現炸可樂餅）' },
+                { id: 'd1-q2-s4', text: '三宮 donut & 明石燒' },
+                { id: 'd1-q2-s5', text: 'MUJI 神戶 BAL & UQ 神戶三宮' },
+                { id: 'd1-q2-s6', text: '晚餐：神座拉麵' }
+              ]
+            },
+            {
+              id: 'd1-q3',
+              title: 'umie 聖誕市集 & Aeon 超市',
+              time: '晚間',
+              coords: [34.6798, 135.1835],
+              svgPos: [420, 310],
+              lineColor: '#00a0e9',
+              lineName: '神戶市營地下鐵 海岸線',
+              fromCode: 'K01/K02',
+              fromJp: '三宮・花時計前 / 旧居留地・大丸前',
+              fromKana: 'はなどけいまえ',
+              toCode: 'K04',
+              toJp: 'ハーバーランド',
+              toKana: 'はーばーらんど',
+              direction: '往新長田（新長田行き）',
+              duration: '5 分鐘｜¥210',
+              exitInfo: '走 DUO KOBE 地下街步行 5 分直達 umie；回程搭往「三宮・花時計前行き」。',
+              warning: '',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '逛完浪漫的 umie 聖誕市集，再去 Aeon 超市補貨！' },
+              navQuery: 'Kobe Harborland umie',
+              sideQuests: [
+                { id: 'd1-q3-s1', text: 'umie 聖誕市集拍照散步' },
+                { id: 'd1-q3-s2', text: 'Umie 超市 (Aeon) 採買零食飲料' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 2,
+          date: '12/14 (一)',
+          shortTitle: '須磨海洋世界',
+          area: '須磨海洋世界全日攻略',
+          quests: [
+            {
+              id: 'd2-q1',
+              title: '須磨海洋世界一日遊',
+              time: '11:00 – 17:30',
+              coords: [34.6439, 135.1283],
+              svgPos: [250, 340],
+              lineColor: '#0072bc',
+              lineName: 'JR 神戶線（普通車限定）',
+              fromCode: 'JR-A61',
+              fromJp: '三ノ宮',
+              fromKana: 'さんのみや',
+              toCode: 'JR-A67',
+              toJp: '須磨海浜公園',
+              toKana: 'すまかいひんこうえん',
+              direction: '往西明石・姫路方面',
+              duration: '12 分鐘｜¥190',
+              exitInfo: '出「南口」直走約 5 分鐘即達園區入口。',
+              warning: '⚠️ 防呆警告：「須磨海浜公園」只停【普通車（普通／Local）】！新快速與快速皆過站不停。',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '哇！西日本唯一的虎鯨表演跟企鵝散步！' },
+              navQuery: 'Kobe Suma Sea World',
+              sideQuests: [
+                { id: 'd2-q1-s1', text: '11:00 海豚表演' },
+                { id: 'd2-q1-s2', text: '11:45 虎鯨表演（建議坐中後排避水）' },
+                { id: 'd2-q1-s3', text: '12:00 企鵝餵食' },
+                { id: 'd2-q1-s4', text: '12:30 海獅餵食 & 12:45 海豹餵食' },
+                { id: 'd2-q1-s5', text: '13:45 企鵝散步 (4F)' },
+                { id: 'd2-q1-s6', text: '15:00 開闊的海洋' }
+              ]
+            },
+            {
+              id: 'd2-q2',
+              title: '19:00 三宮站 Ishida 神戶牛 & Kohyo 超市',
+              time: '19:00 晚餐',
+              coords: [34.6945, 135.1955],
+              svgPos: [510, 210],
+              lineColor: '#0072bc',
+              lineName: 'JR 神戶線（普通車）',
+              fromCode: 'JR-A67',
+              fromJp: '須磨海浜公園',
+              fromKana: 'すまかいひんこうえん',
+              toCode: 'JR-A61',
+              toJp: '三ノ宮',
+              toKana: 'さんのみや',
+              direction: '往三ノ宮・大阪方面',
+              duration: '12 分鐘｜¥190',
+              exitInfo: '搭普通車回三宮，享用 19:00 Ishida 神戶牛晚餐，順逛 Kohyo 超市。',
+              warning: '',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '晚上吃 Ishida 石田屋神戶牛，超期待！' },
+              navQuery: 'Kobe Beef Ishida Sannomiya',
+              sideQuests: [
+                { id: 'd2-q2-s1', text: '晚 19:00 三宮站 Ishida 神戶牛' },
+                { id: 'd2-q2-s2', text: 'Kohyo 超市三宮店採買' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 3,
+          date: '12/15 (二)',
+          shortTitle: '明石・神戶港',
+          area: '明石海峽大橋・神戶塔',
+          quests: [
+            {
+              id: 'd3-q1',
+              title: '舞子海上散步道 & Tom’s cafe',
+              time: '上午 – 午餐',
+              coords: [34.6311, 135.0342],
+              svgPos: [130, 360],
+              lineColor: '#0072bc',
+              lineName: 'JR 神戶線（快速／普通）',
+              fromCode: 'JR-A61',
+              fromJp: '三ノ宮',
+              fromKana: 'さんのみや',
+              toCode: 'JR-A71',
+              toJp: '舞子',
+              toKana: 'まいこ',
+              direction: '往西明石・姫路方面',
+              duration: '19 分鐘｜¥310',
+              exitInfo: '出站往海側（南側）步行 5 分鐘即達舞子海上散步道。',
+              warning: '⚠️ 防呆提醒：JR「新快速」不停舞子站！請搭【快速】或【普通】。',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '在明石海峽大橋下的 Tom’s cafe 看海景吃午餐！' },
+              navQuery: 'Maiko Marine Promenade',
+              sideQuests: [
+                { id: 'd3-q1-s1', text: '舞子海上散步道（透明玻璃步道）' },
+                { id: 'd3-q1-s2', text: '午 散步道 Tom’s cafe (8F 展望室)' }
+              ]
+            },
+            {
+              id: 'd3-q2',
+              title: '麵包超人博物館・美利堅公園',
+              time: '下午',
+              coords: [34.6815, 135.1862],
+              svgPos: [410, 290],
+              lineColor: '#0072bc',
+              lineName: 'JR 神戶線（快速／普通）',
+              fromCode: 'JR-A71',
+              fromJp: '舞子',
+              fromKana: 'まいこ',
+              toCode: 'JR-A63',
+              toJp: '神戸',
+              toKana: 'こうべ',
+              direction: '往三ノ宮・大阪方面',
+              duration: '15 分鐘｜¥310',
+              exitInfo: '走 DUO KOBE 地下街步行 8 分至麵包超人博物館，再沿港邊散步至美利堅公園。',
+              warning: '',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '先去找麵包超人，再吃六甲牧場冰淇淋！' },
+              navQuery: 'Kobe Anpanman Children Museum',
+              sideQuests: [
+                { id: 'd3-q2-s1', text: '麵包超人博物館' },
+                { id: 'd3-q2-s2', text: '美利堅公園拍照' },
+                { id: 'd3-q2-s3', text: '星巴克買神戶城市杯' },
+                { id: 'd3-q2-s4', text: '六甲牧場冰淇淋' }
+              ]
+            },
+            {
+              id: 'd3-q3',
+              title: '15:00 神戶塔・umie & Steakland 晚餐',
+              time: '15:00 – 晚間',
+              coords: [34.6826, 135.1867],
+              svgPos: [445, 315],
+              lineColor: '#e11d48',
+              lineName: '港區步行 ＋ JR 神戸 ➔ 三ノ宮',
+              fromCode: 'JR-A63',
+              fromJp: '神戶塔・神戸',
+              fromKana: 'こうべ',
+              toCode: 'JR-A61',
+              toJp: '三ノ宮（Steakland）',
+              toKana: 'さんのみや',
+              direction: 'JR 往三ノ宮・大阪方面（3 分鐘）',
+              duration: 'JR 3 分鐘｜¥140',
+              exitInfo: '登塔後逛 umie 與 Harbor Center，晚間搭 JR 回三宮西口步行 3 分至 Steakland。',
+              warning: '',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '15:00 上神戶塔 3F 旋轉咖啡廳，晚上吃 Steakland 牛排！' },
+              navQuery: 'Kobe Port Tower',
+              sideQuests: [
+                { id: 'd3-q3-s1', text: '15:00 神戶塔 + 3F Ready go round 旋轉咖啡廳' },
+                { id: 'd3-q3-s2', text: 'umie & Harbor Center 逛街' },
+                { id: 'd3-q3-s3', text: '晚 Steakland 神戶店 / 館' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 4,
+          date: '12/16 (三)',
+          shortTitle: '動物王國',
+          area: '神戶動物王國療癒日',
+          quests: [
+            {
+              id: 'd4-q1',
+              title: '神戶動物王國',
+              time: '全日',
+              coords: [34.6548, 135.2223],
+              svgPos: [600, 355],
+              lineColor: '#009999',
+              lineName: 'Port Liner ポートライナー',
+              fromCode: 'P01',
+              fromJp: '三宮',
+              fromKana: 'さんのみや',
+              toCode: 'P08',
+              toJp: '計算科学センター',
+              toKana: 'けいさんかがくせんたー',
+              direction: '往神戶機場（神戸空港行き）',
+              duration: '14 分鐘｜¥290',
+              exitInfo: '出剪票口下樓步行 1 分鐘即達神戶動物王國正門（全天候恆溫玻璃溫室）。',
+              warning: '⚠️ 防呆提醒：務必搭【神戸空港行き】！切勿搭到支線「北埠頭行き」。',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '有小貓熊、水獺，還可以跟馴鹿和聖誕老人拍照！' },
+              navQuery: 'Kobe Animal Kingdom',
+              sideQuests: [
+                { id: 'd4-q1-s1', text: '飛鳥表演（頭頂低空掠過）' },
+                { id: 'd4-q1-s2', text: '馴鹿、聖誕老人拍照' },
+                { id: 'd4-q1-s3', text: '小貓熊講解 & 狗狗運動表演' },
+                { id: 'd4-q1-s4', text: '環尾狐猴解說 & 鵜鶘飛行' },
+                { id: 'd4-q1-s5', text: '水獺解說 & 河馬解說' }
+              ]
+            },
+            {
+              id: 'd4-q2',
+              title: '18:30 Kobe Kikusui Steak-ya 晚餐',
+              time: '18:30 晚餐（需訂位）',
+              coords: [34.6948, 135.1905],
+              svgPos: [500, 215],
+              lineColor: '#009999',
+              lineName: 'Port Liner ポートライナー',
+              fromCode: 'P08',
+              fromJp: '計算科学センター',
+              fromKana: 'けいさんかがくせんたー',
+              toCode: 'P01',
+              toJp: '三宮',
+              toKana: 'さんのみや',
+              direction: '往三宮（三宮行き）',
+              duration: '14 分鐘｜¥290',
+              exitInfo: '抵達三宮後步行約 5–8 分鐘前往 Kobe Kikusui Steak-ya。',
+              warning: '⚠️ 重要提醒：18:30 Kobe Kikusui Steak-ya 務必提前確認訂位！',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '今天動物看得很開心，晚上好好享用 Kikusui 牛排！' },
+              navQuery: 'Kobe Kikusui Steak-ya',
+              sideQuests: [
+                { id: 'd4-q2-s1', text: '晚 18:30 Kobe Kikusui Steak-ya (需訂位)' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 5,
+          date: '12/17 (四)',
+          shortTitle: '神社・香草園',
+          area: '西村咖啡・生田神社・布引香草園點燈',
+          quests: [
+            {
+              id: 'd5-q1',
+              title: '西村咖啡・生田神社・Grill Ippei',
+              time: '上午 – 午餐',
+              coords: [34.6951, 135.1906],
+              svgPos: [495, 225],
+              lineColor: '#64748b',
+              lineName: '徒歩（三宮～元町）',
+              fromCode: '步行',
+              fromJp: '西村咖啡本館',
+              fromKana: 'にしむらこーひー',
+              toCode: '步行',
+              toJp: '生田神社・Grill Ippei',
+              toKana: 'いくたじんじゃ',
+              direction: '三宮北側 ➔ 元町 ➔ JR 三宮東口',
+              duration: '各點步行 5–10 分鐘',
+              exitInfo: '吃完午餐 Grill Ippei 步行 3 分鐘即可進地鐵三宮站出發上山。',
+              warning: '📌 週四皆正常營業（Bakery RIKI 週二三休、Grill Ippei 週三休）。',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '先去西村咖啡本館吃早餐，再逛生田神社跟買麵包！' },
+              navQuery: 'Ikuta Shrine Kobe',
+              sideQuests: [
+                { id: 'd5-q1-s1', text: '早 西村咖啡本館 (Nishimura’s Coffee)' },
+                { id: 'd5-q1-s2', text: '生田神社參拜' },
+                { id: 'd5-q1-s3', text: 'Bakery RIKI & 紗布蛋糕' },
+                { id: 'd5-q1-s4', text: '午餐：Grill Ippei (グリル一平 三宮店)' }
+              ]
+            },
+            {
+              id: 'd5-q2',
+              title: '12:30 布引香草園纜車 & 聖誕點燈',
+              time: '12:30 – 點燈後下山',
+              coords: [34.7145, 135.1912],
+              svgPos: [515, 125],
+              lineColor: '#e67e22',
+              lineName: '地鐵西神線 ＋ 神戶布引纜車',
+              fromCode: 'S03',
+              fromJp: '三宮 ➔ S02 新神戸',
+              fromKana: 'さんのみや ➔ しんこうべ',
+              toCode: '纜車',
+              toJp: 'ハーブ園山頂駅',
+              toKana: 'はーぶえんさんちょうえき',
+              direction: '地鐵往新神戸 ➔ 轉纜車上山',
+              duration: '地鐵 2 分 (¥210) ＋ 纜車 10 分',
+              exitInfo: '點燈看完搭纜車下山，於旁邊 ANA 皇冠假日飯店門口或新神戶站 1F 轉計程車（約 8 分）或步行回三宮。',
+              warning: '🚕 下山叫車秘訣：下纜車走至 ANA 皇冠假日飯店門口即可搭排班計程車，或使用 Uber / GO Taxi！',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '坐纜車看 25 公尺森林聖誕樹點燈，好漂亮喔！' },
+              navQuery: 'Kobe Nunobiki Herb Gardens',
+              sideQuests: [
+                { id: 'd5-q2-s1', text: '聖誕市集 & 香腸市集' },
+                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈' },
+                { id: 'd5-q2-s3', text: '25 公尺森林聖誕樹點燈' },
+                { id: 'd5-q2-s4', text: '點燈後搭纜車下山 ➔ 轉計程車 / 步行回飯店' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 6,
+          date: '12/18 (五)',
+          shortTitle: '岡山・倉敷',
+          area: '倉敷美觀地區・岡山路面電車・岡山城',
+          quests: [
+            {
+              id: 'd6-q1',
+              title: '新神戶新幹線 ➔ 岡山 ➔ 倉敷美觀',
+              time: '上午 – 午餐',
+              coords: [34.5960, 133.7717],
+              svgPos: [140, 165],
+              lineColor: '#003380',
+              lineName: '山陽新幹線 ＋ JR 山陽本線',
+              fromCode: 'S02',
+              fromJp: '新神戸 ➔ 岡山',
+              fromKana: 'しんこうべ ➔ おかやま',
+              toCode: 'JR-W05',
+              toJp: '倉敷',
+              toKana: 'くらしき',
+              direction: '新幹線往岡山・博多 ➔ JR 往倉敷・福山',
+              duration: '新幹線 32 分 ＋ JR 17 分',
+              exitInfo: '岡山站走「在来線乗換口」轉 JR；倉敷出「南口」步行 10–12 分即達美觀地區。',
+              warning: '',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '先買倉敷川遊船票，再吃白桃霜淇淋跟逛 MT 紙膠帶！' },
+              navQuery: 'Kurashiki Bikan Historical Quarter',
+              sideQuests: [
+                { id: 'd6-q1-s1', text: '倉敷川遊船' },
+                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋 & 廣榮堂吉備糰子' },
+                { id: 'd6-q1-s3', text: '日本單寧布發源地 & MT 紙膠帶' },
+                { id: 'd6-q1-s4', text: '阿智神社參拜' },
+                { id: 'd6-q1-s5', text: '午餐：米其林味噌豬排' }
+              ]
+            },
+            {
+              id: 'd6-q2',
+              title: '岡山路面電車 ➔ 岡山城 & 新幹線便當',
+              time: '下午 – 晚間返程',
+              coords: [34.6652, 133.9360],
+              svgPos: [290, 175],
+              lineColor: '#e11d48',
+              lineName: '岡山路面電車（東山線）＋ 山陽新幹線',
+              fromCode: 'H01',
+              fromJp: '岡山駅前',
+              fromKana: 'おかやまえきまえ',
+              toCode: 'H04',
+              toJp: '城下（岡山城）',
+              toKana: 'しろした',
+              direction: '路面電車往東山（東山行き）',
+              duration: '電車 5 分 (¥140) ＋ 步行 10 分',
+              exitInfo: '逛完岡山城搭回岡山站買新幹線便當，搭山陽新幹線回新神戶轉地鐵回飯店整理行李。',
+              warning: '',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '搭噹噹響的岡山路面電車去看黑漆漆的岡山城！' },
+              navQuery: 'Okayama Castle',
+              sideQuests: [
+                { id: 'd6-q2-s1', text: '體驗岡山路面電車 (東山線)' },
+                { id: 'd6-q2-s2', text: '岡山城（烏城）參觀拍照' },
+                { id: 'd6-q2-s3', text: '晚餐：岡山站買新幹線便當回神戶' },
+                { id: 'd6-q2-s4', text: '回飯店整理行李' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 7,
+          date: '12/19 (六)',
+          shortTitle: '神戶機場',
+          area: '退稅・免稅商店・二航展望台返台',
+          quests: [
+            {
+              id: 'd7-q1',
+              title: '飯店早餐＋計程車 ➔ 神戶機場返台',
+              time: '09:00 報到退稅 / 11:30 搭機',
+              coords: [34.6328, 135.2239],
+              svgPos: [620, 420],
+              lineColor: '#d97706',
+              lineName: '計程車直達（備案：Port Liner）',
+              fromCode: 'TAXI',
+              fromJp: 'Daiwa 飯店門口',
+              fromKana: 'さんのみや',
+              toCode: 'P09',
+              toJp: '神戸空港 第2ターミナル',
+              toKana: 'こうべくうこう',
+              direction: '告知司機：神戸空港 第2ターミナル',
+              duration: '15–20 分鐘｜約 ¥3,000–3,800',
+              exitInfo: '建議 08:30 請飯店叫計程車出發；備案為 Port Liner P01 三宮 ➔ P09 神戸空港（18分）。',
+              warning: '✈️ 貼心提醒：09:00 提早報到並預留退稅時間，逛完免稅商店再去二航展望台看飛機！',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '去二航展望台看大飛機，下次還要再來神戶玩！' },
+              navQuery: 'Kobe Airport Terminal 2',
+              sideQuests: [
+                { id: 'd7-q1-s1', text: '飯店早餐 & 請飯店櫃檯叫計程車' },
+                { id: 'd7-q1-s2', text: '09:00 提早報到 + 辦理退稅' },
+                { id: 'd7-q1-s3', text: '逛免稅商店' },
+                { id: 'd7-q1-s4', text: '二航展望台看飛機' },
+                { id: 'd7-q1-s5', text: '11:30 平安搭機返台' }
+              ]
+            }
+          ]
+        }
+      ];
+
+      // ================= 2. 3 種完全免 API Key 底圖設定 =================
+      const BASEMAPS = [
+        {
+          id: 'esri',
+          engine: 'leaflet',
+          btnLabel: '🗺️ 街道',
+          badge: '🗺️ 街道地圖 (Esri)',
+          toast: '🗺️ 已切換：Esri 彩色街道地圖',
+          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+          attribution: '&copy; Esri World Street Map',
+          minZoom: 3,
+          maxZoom: 19
+        },
+        {
+          id: 'gsi',
+          engine: 'leaflet',
+          btnLabel: '🇯🇵 日本詳圖',
+          badge: '🇯🇵 日本詳圖 (GSI)',
+          toast: '🇯🇵 已切換：日本國土地理院標準詳圖',
+          url: 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
+          attribution: '&copy; 国土地理院 (GSI)',
+          minZoom: 5,
+          maxZoom: 18
+        },
+        {
+          id: 'svg',
+          engine: 'svg',
+          btnLabel: '🎨 遊戲地圖',
+          badge: '🎨 離線遊戲地圖',
+          toast: '🎨 已切換：100% 離線互動遊戲地圖'
+        }
+      ];
+
+      // ================= 3. 應用程式狀態 =================
+      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v1';
+      let state = {
+        dayIdx: 0,
+        questIdx: 0,
+        completedQuests: {},
+        completedSides: {},
+        hudTab: 'detail',
+        drawerCollapsed: false,
+        locMode: 'sim', // 'sim' | 'gps'
+        gpsCoords: null,
+        basemapIndex: 0
+      };
+
+      let map = null;
+      let activeTileLayer = null;
+      let tileErrorCount = 0;
+      let routeLine = null;
+      let questMarkers = [];
+      let familyMarker = null;
+      let gpsMarker = null;
+      let gpsWatchId = null;
+      let moveAnimFrame = null;
+
+      // ================= 4. 工具函式 =================
+      function getFamilySvgMarkup() {
+        const tpl = document.getElementById('family-svg-template');
+        return tpl ? tpl.innerHTML.trim() : '';
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            dayIdx: state.dayIdx,
+            questIdx: state.questIdx,
+            completedQuests: state.completedQuests,
+            completedSides: state.completedSides
+          }));
+        } catch (e) {}
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.dayIdx === 'number' && TRIP_DATA[parsed.dayIdx]) {
+            state.dayIdx = parsed.dayIdx;
+          }
+          const maxQ = TRIP_DATA[state.dayIdx].quests.length - 1;
+          if (typeof parsed.questIdx === 'number' && parsed.questIdx <= maxQ) {
+            state.questIdx = parsed.questIdx;
+          }
+          if (parsed.completedQuests) state.completedQuests = parsed.completedQuests;
+          if (parsed.completedSides) state.completedSides = parsed.completedSides;
+        } catch (e) {}
+      }
+
+      function calcExpStats() {
+        let totalPossible = 0;
+        let earned = 0;
+        TRIP_DATA.forEach(d => {
+          d.quests.forEach(q => {
+            totalPossible += 100;
+            if (state.completedQuests[q.id]) earned += 100;
+            q.sideQuests.forEach(sq => {
+              totalPossible += 20;
+              if (state.completedSides[sq.id]) earned += 20;
+            });
+          });
+        });
+        const pct = totalPossible > 0 ? Math.round((earned / totalPossible) * 100) : 0;
+        const lv = Math.min(10, Math.floor(earned / 240) + 1);
+        return { earned, totalPossible, pct, lv };
+      }
+
+      function haversineMeters(c1, c2) {
+        const R = 6371000;
+        const toRad = x => (x * Math.PI) / 180;
+        const dLat = toRad(c2[0] - c1[0]);
+        const dLon = toRad(c2[1] - c1[1]);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function formatDistance(meters) {
+        if (meters < 1000) return meters + ' m';
+        return (meters / 1000).toFixed(1) + ' km';
+      }
+
+      function showToast(msg, isExp) {
+        const el = document.createElement('div');
+        el.className = 'exp-toast px-3.5 py-1.5 rounded-full text-xs font-black shadow-lg border ' +
+          (isExp
+            ? 'bg-amber-500 text-white border-amber-200'
+            : 'bg-slate-900/95 text-white border-slate-700');
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2450);
+      }
+
+      // ================= 5. 頂部狀態列 & 分頁渲染 =================
+      function updateStatusHeader() {
+        const stats = calcExpStats();
+        document.getElementById('lv-badge').textContent = 'LV.' + stats.lv;
+        document.getElementById('exp-text').textContent = stats.pct + '%';
+        document.getElementById('exp-bar').style.width = stats.pct + '%';
+      }
+
+      function renderDayPills() {
+        const wrap = document.getElementById('day-pills');
+        wrap.innerHTML = TRIP_DATA.map((d, idx) => {
+          const doneCount = d.quests.filter(q => state.completedQuests[q.id]).length;
+          const total = d.quests.length;
+          const isSelected = idx === state.dayIdx;
+          const isAllDone = doneCount === total;
+          const cls = isSelected
+            ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+            : isAllDone
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+          return (
+            '<button type="button" data-day-idx="' + idx + '" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ' + cls + '">' +
+              'D' + d.day + ' ' + d.shortTitle + ' <span class="opacity-85 font-bold">' + doneCount + '/' + total + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      // ================= 6. 地圖引擎切換與渲染 =================
+      function initLeafletEngine() {
+        if (map) return true;
+        if (typeof L === 'undefined') return false;
+        try {
+          map = L.map('leaflet-map', {
+            zoomControl: false,
+            attributionControl: true
+          }).setView([34.685, 135.195], 12);
+          L.control.zoom({ position: 'bottomright' }).addTo(map);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function applyBasemap(idx, notify) {
+        state.basemapIndex = idx % BASEMAPS.length;
+        const bm = BASEMAPS[state.basemapIndex];
+        const leafletEl = document.getElementById('leaflet-map');
+        const svgEl = document.getElementById('svg-map-wrap');
+        const badge = document.getElementById('engine-badge');
+        const toggleBtn = document.getElementById('engine-toggle-btn');
+
+        tileErrorCount = 0;
+        if (toggleBtn) toggleBtn.textContent = bm.btnLabel;
+        if (badge) badge.textContent = bm.badge;
+
+        if (bm.engine === 'svg') {
+          leafletEl.classList.add('hidden');
+          svgEl.classList.remove('hidden');
+          renderSvgMap();
+          if (notify) showToast(bm.toast, false);
+          return;
+        }
+
+        if (!initLeafletEngine()) {
+          applyBasemap(2, false);
+          return;
+        }
+
+        svgEl.classList.add('hidden');
+        leafletEl.classList.remove('hidden');
+
+        try {
+          if (activeTileLayer) map.removeLayer(activeTileLayer);
+          activeTileLayer = L.tileLayer(bm.url, {
+            attribution: bm.attribution,
+            minZoom: bm.minZoom || 5,
+            maxZoom: bm.maxZoom || 18
+          });
+          const snapIdx = state.basemapIndex;
+          activeTileLayer.on('tileerror', () => {
+            tileErrorCount++;
+            if (tileErrorCount === 4 && state.basemapIndex === snapIdx) {
+              applyBasemap(state.basemapIndex + 1, true);
+            }
+          });
+          activeTileLayer.addTo(map);
+        } catch (e) {
+          applyBasemap(2, false);
+          return;
+        }
+
+        setTimeout(() => {
+          if (!map) return;
+          map.invalidateSize();
+          renderLeafletMap(true);
+        }, 80);
+
+        if (notify) showToast(bm.toast, false);
+      }
+
+      function buildLeafletFamilyIcon(dialogueObj) {
+        const bubbleHtml = dialogueObj
+          ? '<div class="family-speech-bubble">' + dialogueObj.emoji + ' ' + dialogueObj.speaker + '：「' + dialogueObj.text + '」</div>'
+          : '';
+        const html =
+          '<div class="family-marker-wrap">' +
+            bubbleHtml +
+            '<div class="family-sparkles">' +
+              '<span class="sparkle-item s1">✨</span>' +
+              '<span class="sparkle-item s2">💖</span>' +
+            '</div>' +
+            '<div class="family-svg-box">' + getFamilySvgMarkup() + '</div>' +
+            '<div class="family-aura"></div>' +
+          '</div>';
+        return L.divIcon({
+          className: '',
+          html: html,
+          iconSize: [86, 82],
+          iconAnchor: [43, 72]
+        });
+      }
+
+      function moveLeafletFamily(targetCoords, dialogueObj, animate) {
+        if (!map) return;
+        const icon = buildLeafletFamilyIcon(dialogueObj);
+        if (!familyMarker) {
+          familyMarker = L.marker(targetCoords, { icon: icon, zIndexOffset: 900, interactive: false }).addTo(map);
+          return;
+        }
+        familyMarker.setIcon(icon);
+        if (!animate) {
+          familyMarker.setLatLng(targetCoords);
+          return;
+        }
+        if (moveAnimFrame) cancelAnimationFrame(moveAnimFrame);
+        const start = familyMarker.getLatLng();
+        const startTime = performance.now();
+        const duration = 650;
+
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const lat = start.lat + (targetCoords[0] - start.lat) * ease;
+          const lng = start.lng + (targetCoords[1] - start.lng) * ease;
+          familyMarker.setLatLng([lat, lng]);
+          if (t < 1) {
+            moveAnimFrame = requestAnimationFrame(step);
+          }
+        }
+        moveAnimFrame = requestAnimationFrame(step);
+      }
+
+      function renderLeafletMap(fitBounds) {
+        if (!map || BASEMAPS[state.basemapIndex].engine !== 'leaflet') return;
+
+        questMarkers.forEach(m => map.removeLayer(m));
+        questMarkers = [];
+        if (routeLine) {
+          map.removeLayer(routeLine);
+          routeLine = null;
+        }
+
+        const dayData = TRIP_DATA[state.dayIdx];
+        const coordsList = dayData.quests.map(q => q.coords);
+
+        if (coordsList.length > 1) {
+          routeLine = L.polyline(coordsList, {
+            color: dayData.quests[state.questIdx].lineColor || '#0072bc',
+            weight: 5,
+            opacity: 0.85,
+            dashArray: '8, 8'
+          }).addTo(map);
+        }
+
+        dayData.quests.forEach((q, idx) => {
+          const isDone = !!state.completedQuests[q.id];
+          const isActive = idx === state.questIdx;
+          const pinHtml =
+            '<div class="quest-pin ' + (isActive ? 'is-active ' : '') + (isDone ? 'is-done' : '') + '" style="background:' + q.lineColor + ';">' +
+              (isDone ? '✓' : (idx + 1)) +
+            '</div>';
+          const icon = L.divIcon({
+            className: '',
+            html: pinHtml,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+          });
+          const marker = L.marker(q.coords, { icon: icon, zIndexOffset: isActive ? 400 : 200 }).addTo(map);
+          marker.on('click', () => selectQuest(idx, true));
+          questMarkers.push(marker);
+        });
+
+        const activeQ = dayData.quests[state.questIdx];
+        moveLeafletFamily(activeQ.coords, activeQ.dialogue, !fitBounds);
+
+        // 真實 GPS 脈衝藍點
+        if (state.locMode === 'gps' && state.gpsCoords) {
+          if (!gpsMarker) {
+            gpsMarker = L.marker(state.gpsCoords, {
+              icon: L.divIcon({ className: '', html: '<div class="gps-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+              zIndexOffset: 500,
+              interactive: false
+            }).addTo(map);
+          } else {
+            gpsMarker.setLatLng(state.gpsCoords);
+          }
+        } else if (gpsMarker) {
+          map.removeLayer(gpsMarker);
+          gpsMarker = null;
+        }
+
+        if (fitBounds && coordsList.length > 1) {
+          map.fitBounds(L.latLngBounds(coordsList), { padding: [55, 55], maxZoom: 14 });
+        } else {
+          map.flyTo(activeQ.coords, Math.max(map.getZoom(), 13), { duration: 0.65 });
+        }
+      }
+
+      // ================= Engine B: 100% 離線互動式 SVG 遊戲地圖 =================
+      function renderSvgMap() {
+        const svg = document.getElementById('svg-game-map');
+        if (!svg) return;
+        const dayData = TRIP_DATA[state.dayIdx];
+        const activeQ = dayData.quests[state.questIdx];
+
+        let html = '';
+        html += '<defs>' +
+          '<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient>' +
+          '<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dcfce7"/><stop offset="100%" stop-color="#bbf7d0"/></linearGradient>' +
+        '</defs>';
+        html += '<rect x="0" y="0" width="800" height="560" fill="url(#seaG)"/>';
+        html += '<path d="M0 0 H800 V245 Q690 270 590 260 Q480 295 360 325 Q220 355 110 330 Q40 315 0 280 Z" fill="url(#landG)" stroke="#86efac" stroke-width="3"/>';
+        html += '<rect x="545" y="320" width="110" height="62" rx="22" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>';
+        html += '<rect x="570" y="400" width="100" height="44" rx="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>';
+        html += '<text x="150" y="105" font-size="16" font-weight="900" fill="#15803d" opacity="0.55">岡山・倉敷</text>';
+        html += '<text x="480" y="88" font-size="16" font-weight="900" fill="#15803d" opacity="0.55">六甲山・布引</text>';
+        html += '<text x="340" y="475" font-size="18" font-weight="900" fill="#0369a1" opacity="0.45">瀨戶內海・神戶港</text>';
+
+        if (dayData.quests.length > 1) {
+          const pts = dayData.quests.map(q => q.svgPos[0] + ',' + q.svgPos[1]).join(' ');
+          html += '<polyline points="' + pts + '" fill="none" stroke="' + activeQ.lineColor + '" stroke-width="6" stroke-dasharray="10,8" stroke-linecap="round" opacity="0.85"/>';
+        }
+
+        dayData.quests.forEach((q, idx) => {
+          const isDone = !!state.completedQuests[q.id];
+          const isActive = idx === state.questIdx;
+          const [x, y] = q.svgPos;
+          const fill = isDone ? '#10b981' : q.lineColor;
+          html += '<g class="svg-node-group" data-svg-quest-idx="' + idx + '">';
+          if (isActive) {
+            html += '<circle cx="' + x + '" cy="' + y + '" r="28" fill="#f59e0b" opacity="0.28"/>';
+          }
+          html += '<circle class="svg-node-circle" cx="' + x + '" cy="' + y + '" r="19" fill="' + fill + '" stroke="#ffffff" stroke-width="4"/>';
+          html += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">' + (isDone ? '✓' : (idx + 1)) + '</text>';
+          html += '<rect x="' + (x - 68) + '" y="' + (y + 24) + '" width="136" height="22" rx="8" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" stroke-width="1.5"/>';
+          html += '<text x="' + x + '" y="' + (y + 39) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">' + q.toJp.slice(0, 10) + '</text>';
+          html += '</g>';
+        });
+
+        const [fx, fy] = activeQ.svgPos;
+        html += '<g transform="translate(' + (fx - 43) + ',' + (fy - 86) + ')" style="pointer-events:none;">' +
+          '<ellipse cx="43" cy="70" rx="34" ry="8" fill="rgba(245,158,11,0.45)" stroke="#fffbeb" stroke-width="1.5"/>' +
+          getFamilySvgMarkup() +
+        '</g>';
+
+        if (activeQ.dialogue) {
+          const msg = activeQ.dialogue.emoji + ' ' + activeQ.dialogue.speaker + '：「' + activeQ.dialogue.text + '」';
+          const bx = Math.max(125, Math.min(675, fx));
+          const by = Math.max(48, fy - 116);
+          html += '<g style="pointer-events:none;">' +
+            '<rect x="' + (bx - 125) + '" y="' + (by - 18) + '" width="250" height="32" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>' +
+            '<text x="' + bx + '" y="' + (by + 2) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#3f2a21">' + msg.slice(0, 22) + (msg.length > 22 ? '…' : '') + '</text>' +
+          '</g>';
+        }
+
+        svg.innerHTML = html;
+      }
+
+      // ================= 7. HUD 任務面板渲染 =================
+      function getDistanceBadgeText(q) {
+        if (state.locMode === 'gps') {
+          if (state.gpsCoords) {
+            const m = haversineMeters(state.gpsCoords, q.coords);
+            return '📍 距目標 ' + formatDistance(m);
+          }
+          return '📍 定位搜尋中...';
+        }
+        const dayData = TRIP_DATA[state.dayIdx];
+        const nextQ = dayData.quests[state.questIdx + 1];
+        if (nextQ) {
+          const m = haversineMeters(q.coords, nextQ.coords);
+          return '🎮 距下一關 ' + formatDistance(m);
+        }
+        return '🏁 本日最終關卡';
+      }
+
+      function renderHud() {
+        const body = document.getElementById('hud-scroll-body');
+        const dayData = TRIP_DATA[state.dayIdx];
+        const q = dayData.quests[state.questIdx];
+        const isDone = !!state.completedQuests[q.id];
+
+        const tabDetail = document.getElementById('tab-detail-btn');
+        const tabList = document.getElementById('tab-list-btn');
+        if (state.hudTab === 'detail') {
+          tabDetail.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer';
+          tabList.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+        } else {
+          tabList.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer';
+          tabDetail.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+        }
+
+        if (state.hudTab === 'list') {
+          body.innerHTML =
+            '<div class="text-xs font-extrabold text-slate-500 mb-1">Day ' + dayData.day + '｜' + dayData.date + ' ' + dayData.area + '</div>' +
+            dayData.quests.map((item, idx) => {
+              const done = !!state.completedQuests[item.id];
+              const active = idx === state.questIdx;
+              return (
+                '<button type="button" data-select-quest="' + idx + '" class="w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center gap-3 ' +
+                  (active ? 'bg-amber-50 border-amber-400 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50') + '">' +
+                  '<div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-black text-xs shrink-0" style="background:' + (done ? '#10b981' : item.lineColor) + ';">' +
+                    (done ? '✓' : (idx + 1)) +
+                  '</div>' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="text-xs font-black text-slate-900 truncate">' + item.title + '</div>' +
+                    '<div class="text-[11px] font-bold text-slate-500 truncate mt-0.5">' + item.lineName + '｜' + item.duration + '</div>' +
+                  '</div>' +
+                  '<span class="text-xs font-extrabold text-sky-600 shrink-0">前往 ›</span>' +
+                '</button>'
+              );
+            }).join('');
+          return;
+        }
+
+        const sidesHtml = q.sideQuests.map(sq => {
+          const checked = !!state.completedSides[sq.id];
+          return (
+            '<label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition cursor-pointer ' +
+              (checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100') + '">' +
+              '<input type="checkbox" data-side-id="' + sq.id + '" class="side-checkbox mt-0.5 w-4 h-4 accent-emerald-600 rounded cursor-pointer" ' + (checked ? 'checked' : '') + ' />' +
+              '<span class="text-xs font-bold flex-1 ' + (checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + sq.text + '</span>' +
+              '<span class="text-[10px] font-black ' + (checked ? 'text-emerald-600' : 'text-amber-600') + '">+20</span>' +
+            '</label>'
+          );
+        }).join('');
+
+        const warningHtml = q.warning
+          ? '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-800 leading-relaxed">' + q.warning + '</div>'
+          : '';
+
+        const navUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.navQuery);
+
+        body.innerHTML =
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300">' +
+              '🎯 主線任務 (' + (state.questIdx + 1) + '/' + dayData.quests.length + ')' +
+            '</span>' +
+            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">' +
+              getDistanceBadgeText(q) +
+            '</span>' +
+          '</div>' +
+
+          '<div>' +
+            '<h2 class="text-base sm:text-lg font-black text-slate-900 leading-snug">' + q.title + '</h2>' +
+            '<p class="text-xs font-bold text-slate-500 mt-0.5">Day ' + dayData.day + ' ' + dayData.date + '｜' + q.time + '</p>' +
+          '</div>' +
+
+          '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">' +
+            '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+              '<span class="px-2 py-0.5 rounded-md text-[11px] font-black text-white" style="background:' + q.lineColor + ';">' + q.lineName + '</span>' +
+              '<span class="text-[11px] font-extrabold text-slate-700">' + q.duration + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 text-xs bg-white p-2 rounded-lg border border-slate-200">' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="text-[10px] font-black text-slate-400">' + q.fromCode + '</div>' +
+                '<div class="font-black text-slate-900 truncate">' + q.fromJp + '</div>' +
+                '<div class="text-[10px] text-slate-500 truncate">' + q.fromKana + '</div>' +
+              '</div>' +
+              '<div class="text-base font-black text-amber-500 shrink-0">➔</div>' +
+              '<div class="flex-1 min-w-0 text-right">' +
+                '<div class="text-[10px] font-black text-slate-400">' + q.toCode + '</div>' +
+                '<div class="font-black text-slate-900 truncate">' + q.toJp + '</div>' +
+                '<div class="text-[10px] text-slate-500 truncate">' + q.toKana + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-[11px] font-extrabold text-slate-700">▶ 月台方向：' + q.direction + '</div>' +
+            '<div class="text-[11px] font-medium text-slate-600 leading-relaxed">🚪 ' + q.exitInfo + '</div>' +
+          '</div>' +
+
+          warningHtml +
+
+          '<div class="grid grid-cols-2 gap-2">' +
+            '<a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition">' +
+              '🧭 Google Maps 導航' +
+            '</a>' +
+            '<button id="complete-quest-btn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-black shadow-xs active:scale-95 transition cursor-pointer ' +
+              (isDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white') + '">' +
+              (isDone ? '✅ 已完成（取消）' : '✅ 完成此任務 (+100)') +
+            '</button>' +
+          '</div>' +
+
+          '<div class="space-y-1.5 pt-1">' +
+            '<div class="text-xs font-black text-slate-700">✨ 支線探索與必吃清單（勾選 +20 EXP）</div>' +
+            '<div class="space-y-2">' + sidesHtml + '</div>' +
+          '</div>';
+      }
+
+      // ================= 8. 互動行為 =================
+      function selectDay(dayIdx) {
+        state.dayIdx = dayIdx;
+        state.questIdx = 0;
+        state.hudTab = 'detail';
+        saveProgress();
+        renderDayPills();
+        renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
+          renderLeafletMap(true);
+        } else {
+          renderSvgMap();
+        }
+      }
+
+      function selectQuest(questIdx, switchToDetail) {
+        state.questIdx = questIdx;
+        if (switchToDetail) state.hudTab = 'detail';
+        saveProgress();
+        renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
+          renderLeafletMap(false);
+        } else {
+          renderSvgMap();
+        }
+      }
+
+      function toggleCompleteCurrentQuest() {
+        const dayData = TRIP_DATA[state.dayIdx];
+        const q = dayData.quests[state.questIdx];
+        const wasDone = !!state.completedQuests[q.id];
+
+        if (wasDone) {
+          delete state.completedQuests[q.id];
+          showToast('已取消完成標記', false);
+        } else {
+          state.completedQuests[q.id] = true;
+          showToast('🎉 任務通關！+100 EXP', true);
+
+          if (state.questIdx + 1 < dayData.quests.length) {
+            state.questIdx++;
+          } else if (state.dayIdx + 1 < TRIP_DATA.length) {
+            showToast('🏆 Day ' + dayData.day + ' 全部通關！', true);
+          }
+        }
+
+        saveProgress();
+        updateStatusHeader();
+        renderDayPills();
+        renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
+          renderLeafletMap(false);
+        } else {
+          renderSvgMap();
+        }
+      }
+
+      function setLocMode(mode) {
+        const simBtn = document.getElementById('mode-sim-btn');
+        const gpsBtn = document.getElementById('mode-gps-btn');
+
+        if (mode === 'sim') {
+          state.locMode = 'sim';
+          if (gpsWatchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(gpsWatchId);
+            gpsWatchId = null;
+          }
+          simBtn.className = 'px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-extrabold transition bg-amber-500 text-white cursor-pointer';
+          gpsBtn.className = 'px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+          renderHud();
+          renderLeafletMap(false);
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          showToast('📍 此瀏覽器不支援 GPS，已維持模擬模式', false);
+          setLocMode('sim');
+          return;
+        }
+
+        state.locMode = 'gps';
+        gpsBtn.className = 'px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-extrabold transition bg-sky-600 text-white cursor-pointer';
+        simBtn.className = 'px-1.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+        showToast('📍 正在取得您的真實 GPS 位置...', false);
+        renderHud();
+
+        gpsWatchId = navigator.geolocation.watchPosition(
+          pos => {
+            state.gpsCoords = [pos.coords.latitude, pos.coords.longitude];
+            renderHud();
+            renderLeafletMap(false);
+          },
+          () => {
+            showToast('📍 無法取得 GPS（請確認已允許定位），切回模擬模式', false);
+            setLocMode('sim');
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+        );
+      }
+
+      // ================= 9. 事件綁定 =================
+      function bindEvents() {
+        document.getElementById('engine-toggle-btn').addEventListener('click', () => {
+          applyBasemap(state.basemapIndex + 1, true);
+        });
+
+        document.getElementById('mode-sim-btn').addEventListener('click', () => setLocMode('sim'));
+        document.getElementById('mode-gps-btn').addEventListener('click', () => setLocMode('gps'));
+
+        document.getElementById('fit-bounds-btn').addEventListener('click', () => {
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
+            renderLeafletMap(true);
+          } else {
+            renderSvgMap();
+          }
+        });
+
+        document.getElementById('day-pills').addEventListener('click', e => {
+          const btn = e.target.closest('[data-day-idx]');
+          if (!btn) return;
+          selectDay(parseInt(btn.getAttribute('data-day-idx'), 10));
+        });
+
+        document.getElementById('svg-game-map').addEventListener('click', e => {
+          const g = e.target.closest('[data-svg-quest-idx]');
+          if (!g) return;
+          selectQuest(parseInt(g.getAttribute('data-svg-quest-idx'), 10), true);
+        });
+
+        document.getElementById('tab-detail-btn').addEventListener('click', () => {
+          state.hudTab = 'detail';
+          renderHud();
+        });
+        document.getElementById('tab-list-btn').addEventListener('click', () => {
+          state.hudTab = 'list';
+          renderHud();
+        });
+
+        document.getElementById('drawer-toggle-btn').addEventListener('click', () => {
+          state.drawerCollapsed = !state.drawerCollapsed;
+          const panel = document.getElementById('hud-panel');
+          const btn = document.getElementById('drawer-toggle-btn');
+          if (state.drawerCollapsed) {
+            panel.classList.remove('h-[54%]');
+            panel.classList.add('h-[52px]');
+            btn.textContent = '🔼 展開任務';
+          } else {
+            panel.classList.remove('h-[52px]');
+            panel.classList.add('h-[54%]');
+            btn.textContent = '🔽 收合看地圖';
+          }
+          setTimeout(() => {
+            if (map) map.invalidateSize();
+          }, 320);
+        });
+
+        document.getElementById('hud-scroll-body').addEventListener('click', e => {
+          if (e.target.closest('#complete-quest-btn')) {
+            toggleCompleteCurrentQuest();
+            return;
+          }
+          const qBtn = e.target.closest('[data-select-quest]');
+          if (qBtn) {
+            selectQuest(parseInt(qBtn.getAttribute('data-select-quest'), 10), true);
+          }
+        });
+
+        document.getElementById('hud-scroll-body').addEventListener('change', e => {
+          if (e.target.classList.contains('side-checkbox')) {
+            const sid = e.target.getAttribute('data-side-id');
+            if (e.target.checked) {
+              state.completedSides[sid] = true;
+              showToast('✨ 支線達成！+20 EXP', true);
+            } else {
+              delete state.completedSides[sid];
+            }
+            saveProgress();
+            updateStatusHeader();
+            renderHud();
+          }
+        });
+
+        const modal = document.getElementById('reset-modal');
+        document.getElementById('open-reset-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          state.dayIdx = 0;
+          state.questIdx = 0;
+          state.completedQuests = {};
+          state.completedSides = {};
+          saveProgress();
+          modal.classList.add('hidden');
+          updateStatusHeader();
+          renderDayPills();
+          renderHud();
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
+            renderLeafletMap(true);
+          } else {
+            renderSvgMap();
+          }
+          showToast('🔄 已重置所有冒險進度', false);
+        });
+      }
+
+      // ================= 10. 啟動初始化 =================
+      document.addEventListener('DOMContentLoaded', () => {
+        const avatarBox = document.getElementById('header-family-avatar');
+        if (avatarBox) {
+          avatarBox.innerHTML = '<div class="scale-[0.44] origin-center">' + getFamilySvgMarkup() + '</div>';
+        }
+        loadProgress();
+        bindEvents();
+        updateStatusHeader();
+        renderDayPills();
+        renderHud();
+
+        if (initLeafletEngine()) {
+          applyBasemap(0, false);
+        } else {
+          applyBasemap(2, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
