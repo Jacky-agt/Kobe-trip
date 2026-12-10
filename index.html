@@ -86,6 +86,44 @@
       background-color: #10b981 !important;
     }
 
+    /* 常駐飯店小房子圖示 */
+    .hotel-pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+    .hotel-pin-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border: 2.5px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      box-shadow: 0 4px 10px rgba(154, 52, 18, 0.42);
+      transition: transform 0.2s ease;
+    }
+    .hotel-pin-wrap:hover .hotel-pin-badge {
+      transform: scale(1.12);
+    }
+    .hotel-pin-label {
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #9a3412;
+      border: 1.5px solid #fdba74;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
     @keyframes pinPulse {
       0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 6px 14px rgba(15, 23, 42, 0.38); }
       50% { box-shadow: 0 0 0 11px rgba(245, 158, 11, 0.1), 0 6px 14px rgba(15, 23, 42, 0.38); }
@@ -498,6 +536,15 @@
     (function () {
       'use strict';
 
+      // ================= 0. 常駐飯店資訊（地圖上永久顯示小房子圖示） =================
+      const HOTEL_INFO = {
+        name: 'Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER',
+        shortLabel: '飯店',
+        coords: [34.6912, 135.1928], // 神戶市中央區三宮町 1-2-2
+        svgPos: [495, 240],
+        navQuery: 'Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER'
+      };
+
       // ================= 1. 完整 7 日神戶・岡山・倉敷親子行程資料 (12/13 - 12/19) =================
       const TRIP_DATA = [
         {
@@ -508,7 +555,7 @@
           quests: [
             {
               id: 'd1-q1',
-              title: '神戶機場 ➔ Daiwa Roynet Hotel KOBE Check-in',
+              title: '神戶機場 ➔ Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER',
               time: '08:20 登機 / 11:45 神戶機場',
               coords: [34.6328, 135.2239],
               svgPos: [620, 420],
@@ -522,13 +569,13 @@
               toKana: 'さんのみや',
               direction: '往三宮（三宮行き）',
               duration: '18 分鐘｜¥340',
-              exitInfo: '航廈 2F 連通道直結；抵達三宮步行前往 Daiwa Roynet Hotel KOBE 辦理 Check-in 與寄放行李。',
-              warning: '',
+              exitInfo: '航廈 2F 連通道直結；抵達三宮步行約 7 分鐘前往 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 辦理 Check-in 與寄放行李。',
+              warning: '🏠 認明「PREMIER」新館（三宮町 1-2-2，大丸百貨與三宮商店街旁），勿跑到東口舊館！',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！11:45 到神戶機場了，先去飯店放行李囉！' },
-              navQuery: 'Daiwa Roynet Hotel KOBE',
+              navQuery: HOTEL_INFO.navQuery,
               sideQuests: [
                 { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場', mapQuery: 'Kobe Airport' },
-                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa Roynet Hotel KOBE Check-in', mapQuery: 'Daiwa Roynet Hotel KOBE' }
+                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER Check-in', mapQuery: HOTEL_INFO.navQuery }
               ]
             },
             {
@@ -540,13 +587,13 @@
               lineColor: '#e11d48',
               lineName: '三宮・元町步行散策',
               fromCode: '步行',
-              fromJp: 'Daiwa Roynet Hotel KOBE',
+              fromJp: 'Daiwa Roynet PREMIER',
               fromKana: 'だいわるいねっと',
               toCode: '步行',
               toJp: '三宮・大丸神戶店',
               toKana: 'さんのみや・だいまる',
-              direction: '三宮中心街 ➔ 元町大丸周邊',
-              duration: '步行約 5–10 分鐘',
+              direction: '飯店下樓即三宮中心街 ➔ 元町大丸周邊',
+              duration: '步行約 3–8 分鐘',
               exitInfo: '依序收集三宮與大丸神戶店周邊必吃甜點、麵包與伴手禮，逛完先回飯店放戰利品。',
               warning: '💡 提醒：Bakery RIKI 為週二、週三公休（週日正常營業）。',
               dialogue: { emoji: '👩', speaker: '媽媽', text: 'Harbs 千層蛋糕、Tooth tooth 跟茅乃舍一次收集！' },
@@ -842,7 +889,7 @@
               lineColor: '#d97706',
               lineName: '三宮步行／City Loop',
               fromCode: '步行',
-              fromJp: 'Daiwa Roynet Hotel KOBE',
+              fromJp: 'Daiwa Roynet PREMIER',
               fromKana: 'だいわるいねっと',
               toCode: '步行',
               toJp: '北野異人館・天滿神社',
@@ -854,7 +901,7 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: '在教堂改造的 Freundlieb 喝咖啡吃三明治超有氣氛！' },
               navQuery: 'Freundlieb Kobe',
               sideQuests: [
-                { id: 'd5-q1-s1', text: '早：超商早餐', mapQuery: 'Daiwa Roynet Hotel KOBE' },
+                { id: 'd5-q1-s1', text: '早：超商早餐', mapQuery: HOTEL_INFO.navQuery },
                 { id: 'd5-q1-s2', text: '北野天滿神社', mapQuery: 'Kitano Tenman Shrine Kobe' },
                 { id: 'd5-q1-s3', text: '北野異人館散步拍照', mapQuery: 'Kitano Ijinkan-Gai Kobe' },
                 { id: 'd5-q1-s4', text: '午：10:00 Freundlieb 教堂咖啡', mapQuery: 'Freundlieb Kobe' }
@@ -965,7 +1012,7 @@
               toKana: 'しろした',
               direction: 'JR 回岡山站 ➔ 轉乘路面電車（東山線）至城下',
               duration: 'JR 17 分 ＋ 路面電車 5 分',
-              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回神戶飯店整理行李。',
+              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回飯店整理行李。',
               warning: '',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '搭噹噹響的路面電車看黑黑的岡山城，回程在車上吃新幹線便當！' },
               navQuery: 'Okayama Castle',
@@ -973,7 +1020,7 @@
                 { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車', mapQuery: 'Okayama Station' },
                 { id: 'd6-q2-s2', text: '參觀岡山城', mapQuery: 'Okayama Castle' },
                 { id: 'd6-q2-s3', text: '買星巴克岡山城市杯', mapQuery: 'Starbucks Okayama Station' },
-                { id: 'd6-q2-s4', text: '晚：新幹線便當 ➔ 回 Daiwa Roynet Hotel KOBE 整理行李', mapQuery: 'Daiwa Roynet Hotel KOBE' }
+                { id: 'd6-q2-s4', text: '晚：新幹線便當 ➔ 回 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 整理行李', mapQuery: HOTEL_INFO.navQuery }
               ]
             }
           ]
@@ -988,24 +1035,24 @@
               id: 'd7-q1',
               title: '飯店早餐 ➔ 計程車往機場＆09:00 提早報到退稅',
               time: '09:00 提早報到＋退稅',
-              coords: [34.6937, 135.1955],
+              coords: HOTEL_INFO.coords,
               svgPos: [510, 225],
               lineColor: '#009999',
               lineName: '計程車直達（請飯店代叫）',
               fromCode: 'TAXI',
-              fromJp: 'Daiwa Roynet Hotel KOBE',
+              fromJp: 'Daiwa Roynet PREMIER',
               fromKana: 'ほてる',
               toCode: 'UKB',
               toJp: '神戸空港',
               toKana: 'こうべくうこう',
               direction: '請飯店櫃檯叫計程車直達神戶機場',
               duration: '車程約 20 分鐘',
-              exitInfo: '享用飯店早餐後請 Daiwa Roynet Hotel KOBE 櫃檯叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
+              exitInfo: '享用飯店早餐後請 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 櫃檯叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
               warning: '🚕 提醒：請飯店叫計程車直達最省力，並務必於 09:00 提早報到＋預留退稅時間！',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '行李裝滿滿，請飯店叫計程車直達機場，提早報到辦退稅最安心！' },
               navQuery: 'Kobe Airport',
               sideQuests: [
-                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品', mapQuery: 'Daiwa Roynet Hotel KOBE' },
+                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品', mapQuery: HOTEL_INFO.navQuery },
                 { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場', mapQuery: 'Kobe Airport' },
                 { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間', mapQuery: 'Kobe Airport' }
               ]
@@ -1093,6 +1140,7 @@
       let tileErrorCount = 0;
       let routeLine = null;
       let questMarkers = [];
+      let hotelMarker = null;
       let familyMarker = null;
       let gpsMarker = null;
       let gpsAccuracyCircle = null;
@@ -1262,6 +1310,33 @@
       }
 
       // ================= 7. 地圖引擎切換與渲染 =================
+      function ensureHotelMarker() {
+        if (!map || hotelMarker) return;
+        const hotelMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(HOTEL_INFO.navQuery);
+        const hotelIcon = L.divIcon({
+          className: '',
+          html:
+            '<div class="hotel-pin-wrap">' +
+              '<div class="hotel-pin-badge">🏠</div>' +
+              '<div class="hotel-pin-label">' + HOTEL_INFO.shortLabel + '</div>' +
+            '</div>',
+          iconSize: [44, 52],
+          iconAnchor: [22, 26],
+          popupAnchor: [0, -24]
+        });
+        hotelMarker = L.marker(HOTEL_INFO.coords, {
+          icon: hotelIcon,
+          zIndexOffset: 350
+        }).addTo(map);
+        hotelMarker.bindPopup(
+          '<div style="font-family:\'Noto Sans TC\',sans-serif;min-width:190px;padding:2px;">' +
+            '<div style="font-weight:900;font-size:13.5px;color:#9a3412;margin-bottom:4px;">🏠 住宿飯店（大本營）</div>' +
+            '<div style="font-weight:800;font-size:13px;color:#1e293b;line-height:1.4;margin-bottom:8px;">' + HOTEL_INFO.name + '</div>' +
+            '<a href="' + hotelMapUrl + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:5px 10px;border-radius:8px;background:#0284c7;color:#ffffff;font-weight:800;font-size:12.5px;text-decoration:none;">🧭 Google Maps 導航回飯店</a>' +
+          '</div>'
+        );
+      }
+
       function initLeafletEngine() {
         if (map) return true;
         if (typeof L === 'undefined') return false;
@@ -1271,6 +1346,7 @@
             attributionControl: true
           }).setView([34.685, 135.195], 12);
           L.control.zoom({ position: 'bottomright' }).addTo(map);
+          ensureHotelMarker();
           return true;
         } catch (e) {
           return false;
@@ -1432,6 +1508,8 @@
       function renderLeafletMap(fitBounds, focusGps) {
         if (!map || BASEMAPS[state.basemapIndex].engine !== 'leaflet') return;
 
+        ensureHotelMarker();
+
         questMarkers.forEach(m => map.removeLayer(m));
         questMarkers = [];
         if (routeLine) {
@@ -1522,6 +1600,15 @@
           const pts = dayData.quests.map(q => q.svgPos[0] + ',' + q.svgPos[1]).join(' ');
           html += '<polyline points="' + pts + '" fill="none" stroke="' + activeQ.lineColor + '" stroke-width="6" stroke-dasharray="10,8" stroke-linecap="round" opacity="0.88"/>';
         }
+
+        // 常駐飯店小房子圖示
+        const [hx, hy] = HOTEL_INFO.svgPos;
+        html += '<g style="pointer-events:none;">' +
+          '<rect x="' + (hx - 17) + '" y="' + (hy - 17) + '" width="34" height="34" rx="10" fill="#f97316" stroke="#ffffff" stroke-width="3"/>' +
+          '<text x="' + hx + '" y="' + (hy + 6) + '" text-anchor="middle" font-size="17">🏠</text>' +
+          '<rect x="' + (hx - 22) + '" y="' + (hy + 20) + '" width="44" height="19" rx="9" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>' +
+          '<text x="' + hx + '" y="' + (hy + 34) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#9a3412">飯店</text>' +
+        '</g>';
 
         dayData.quests.forEach((q, idx) => {
           const isDone = !!state.completedQuests[q.id];
