@@ -508,7 +508,7 @@
           quests: [
             {
               id: 'd1-q1',
-              title: '神戶機場 ➔ Daiwa 飯店 Check-in',
+              title: '神戶機場 ➔ Daiwa Roynet Hotel KOBE Check-in',
               time: '08:20 登機 / 11:45 神戶機場',
               coords: [34.6328, 135.2239],
               svgPos: [620, 420],
@@ -522,13 +522,13 @@
               toKana: 'さんのみや',
               direction: '往三宮（三宮行き）',
               duration: '18 分鐘｜¥340',
-              exitInfo: '航廈 2F 連通道直結；抵達三宮步行前往 Daiwa 飯店辦理 Check-in 與寄放行李。',
+              exitInfo: '航廈 2F 連通道直結；抵達三宮步行前往 Daiwa Roynet Hotel KOBE 辦理 Check-in 與寄放行李。',
               warning: '',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！11:45 到神戶機場了，先去飯店放行李囉！' },
-              navQuery: 'Daiwa Roynet Hotel Kobe Sannomiya',
+              navQuery: 'Daiwa Roynet Hotel KOBE',
               sideQuests: [
-                { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場' },
-                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa 飯店 Check-in' }
+                { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場', mapQuery: 'Kobe Airport' },
+                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa Roynet Hotel KOBE Check-in', mapQuery: 'Daiwa Roynet Hotel KOBE' }
               ]
             },
             {
@@ -540,7 +540,7 @@
               lineColor: '#e11d48',
               lineName: '三宮・元町步行散策',
               fromCode: '步行',
-              fromJp: 'Daiwa 飯店',
+              fromJp: 'Daiwa Roynet Hotel KOBE',
               fromKana: 'だいわるいねっと',
               toCode: '步行',
               toJp: '三宮・大丸神戶店',
@@ -552,10 +552,12 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: 'Harbs 千層蛋糕、Tooth tooth 跟茅乃舍一次收集！' },
               navQuery: 'Daimaru Kobe',
               sideQuests: [
-                { id: 'd1-q2-s1', text: '午：① Harbs 千層蛋糕' },
-                { id: 'd1-q2-s2', text: '② Tooth tooth 甜點 & ③ Bakery RIKI（週二三休）' },
-                { id: 'd1-q2-s3', text: '④ 紗布蛋糕 & ⑤ 本神戶肉森谷商店' },
-                { id: 'd1-q2-s4', text: '⑥ 茅乃舍大丸神戶店 ➔ 先回飯店休息' }
+                { id: 'd1-q2-s1', text: '午：① Harbs 千層蛋糕', mapQuery: 'HARBS Kobe' },
+                { id: 'd1-q2-s2', text: '② Tooth tooth 甜點', mapQuery: 'PATISSERIE TOOTH TOOTH Main Store Kobe' },
+                { id: 'd1-q2-s3', text: '③ Bakery RIKI（週二三休）', mapQuery: 'Bakery RIKI Kobe' },
+                { id: 'd1-q2-s4', text: '④ 紗布蛋糕（cafe & bar anthem）', mapQuery: 'cafe & bar anthem Kobe' },
+                { id: 'd1-q2-s5', text: '⑤ 本神戶肉森谷商店', mapQuery: '本神戸肉森谷商店 元町本店' },
+                { id: 'd1-q2-s6', text: '⑥ 茅乃舍大丸神戶店 ➔ 先回飯店休息', mapQuery: '茅乃舎 大丸神戸店' }
               ]
             },
             {
@@ -579,10 +581,12 @@
               dialogue: { emoji: '👨', speaker: '爸爸', text: '逛完 umie 聖誕市集吃神座拉麵，再去逛 Aeon 跟扭蛋！' },
               navQuery: 'Kobe Harborland umie',
               sideQuests: [
-                { id: 'd1-q3-s1', text: 'CL14 搭到 CL1 ➔ 逛 umie 聖誕市集' },
-                { id: 'd1-q3-s2', text: '晚：Umie 神座拉麵' },
-                { id: 'd1-q3-s3', text: '① UQ 神戶三宮 / ② Muji / ③ Umie Aeon 超市' },
-                { id: 'd1-q3-s4', text: 'CL1 搭回 CL14 ➔ 扭蛋、鉤織書、文具' }
+                { id: 'd1-q3-s1', text: 'CL14 搭到 CL1 ➔ 逛 umie 聖誕市集', mapQuery: 'Kobe Harborland umie' },
+                { id: 'd1-q3-s2', text: '晚：Umie 神座拉麵', mapQuery: 'どうとんぼり神座 神戸ハーバーランドumie店' },
+                { id: 'd1-q3-s3', text: '① UQ 神戶三宮', mapQuery: 'UNIQLO Kobe Sannomiya' },
+                { id: 'd1-q3-s4', text: '② Muji 無印良品', mapQuery: 'MUJI Kobe BAL' },
+                { id: 'd1-q3-s5', text: '③ Umie Aeon 超市', mapQuery: 'AEON STYLE umie Kobe' },
+                { id: 'd1-q3-s6', text: 'CL1 搭回 CL14 ➔ 扭蛋、鉤織書、文具', mapQuery: 'Sannomiya Center Gai Kobe' }
               ]
             }
           ]
@@ -614,10 +618,10 @@
               dialogue: { emoji: '👧', speaker: '小女孩', text: '11:00 看海豚、11:45 看大虎鯨，還有企鵝散步喔！' },
               navQuery: 'Kobe Suma Sea World',
               sideQuests: [
-                { id: 'd2-q1-s1', text: '早：飯店早餐 ➔ 10:00 入園須磨海洋世界' },
-                { id: 'd2-q1-s2', text: '11:00 海豚表演 & 11:45 虎鯨表演' },
-                { id: 'd2-q1-s3', text: '12:00 企鵝 / 12:30 海獅 / 12:45 海豹餵食' },
-                { id: 'd2-q1-s4', text: '午：園區餐廳 & 13:45 企鵝散步' }
+                { id: 'd2-q1-s1', text: '早：飯店早餐 ➔ 10:00 入園須磨海洋世界', mapQuery: 'Kobe Suma Sea World' },
+                { id: 'd2-q1-s2', text: '11:00 海豚表演 & 11:45 虎鯨表演', mapQuery: 'Kobe Suma Sea World Orca Stadium' },
+                { id: 'd2-q1-s3', text: '12:00 企鵝 / 12:30 海獅 / 12:45 海豹餵食', mapQuery: 'Kobe Suma Sea World' },
+                { id: 'd2-q1-s4', text: '午：園區餐廳 & 13:45 企鵝散步', mapQuery: 'Kobe Suma Sea World' }
               ]
             },
             {
@@ -641,9 +645,9 @@
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下午來垂水三井 Outlet 逛 Montbell，順便拍 BE KOBE 跟明石大橋！' },
               navQuery: 'Mitsui Outlet Park Marine Pia Kobe',
               sideQuests: [
-                { id: 'd2-q2-s1', text: '① 三井 Outlet（瑪林匹亞神戶）逛街' },
-                { id: 'd2-q2-s2', text: '② Montbell 戶外服飾採買' },
-                { id: 'd2-q2-s3', text: '③ BE KOBE 打卡＋遠眺明石海峽大橋' }
+                { id: 'd2-q2-s1', text: '① 三井 Outlet（瑪林匹亞神戶）逛街', mapQuery: 'Mitsui Outlet Park Marine Pia Kobe' },
+                { id: 'd2-q2-s2', text: '② Montbell 戶外服飾採買', mapQuery: 'mont-bell Marine Pia Kobe' },
+                { id: 'd2-q2-s3', text: '③ BE KOBE 打卡＋遠眺明石海峽大橋', mapQuery: 'Marine Pia Kobe BE KOBE' }
               ]
             },
             {
@@ -667,9 +671,9 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: '晚上吃已訂位的 Ishida 神戶牛，吃完再去 Kohyo 超市買草莓！' },
               navQuery: 'Kobe Beef Steak Ishida Sannomiya',
               sideQuests: [
-                { id: 'd2-q3-s1', text: '搭 JR 回三宮站' },
-                { id: 'd2-q3-s2', text: '晚：19:00 Ishida 神戶牛排（已訂位）' },
-                { id: 'd2-q3-s3', text: 'Kohyo 超市三宮店補貨點心飲料' }
+                { id: 'd2-q3-s1', text: '搭 JR 回三宮站', mapQuery: 'JR Sannomiya Station' },
+                { id: 'd2-q3-s2', text: '晚：19:00 Ishida 神戶牛排（已訂位）', mapQuery: 'Kobe Beef Steak Ishida Sannomiya' },
+                { id: 'd2-q3-s3', text: 'Kohyo 超市三宮店補貨點心飲料', mapQuery: 'KOHYO Sannomiya Kobe' }
               ]
             }
           ]
@@ -701,8 +705,8 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: '先去西村咖啡喝杯熱拿鐵吃早餐，再去生田神社走走！' },
               navQuery: 'Ikuta Shrine Kobe',
               sideQuests: [
-                { id: 'd3-q1-s1', text: '早：Nishimura’s Coffee 西村咖啡三宮店' },
-                { id: 'd3-q1-s2', text: '生田神社參拜＆朱紅鳥居拍照' }
+                { id: 'd3-q1-s1', text: '早：Nishimura’s Coffee 西村咖啡三宮店', mapQuery: 'Kobe Nishimura Coffee Sannomiya' },
+                { id: 'd3-q1-s2', text: '生田神社參拜＆朱紅鳥居拍照', mapQuery: 'Ikuta Shrine Kobe' }
               ]
             },
             {
@@ -726,8 +730,8 @@
               dialogue: { emoji: '👧', speaker: '小女孩', text: '踩在透明玻璃步道上看底下的大海好刺激喔！' },
               navQuery: 'Maiko Marine Promenade',
               sideQuests: [
-                { id: 'd3-q2-s1', text: '搭 JR 到舞子站' },
-                { id: 'd3-q2-s2', text: '舞子海上散步道賞明石海峽大橋' }
+                { id: 'd3-q2-s1', text: '搭 JR 到舞子站', mapQuery: 'Maiko Station Kobe' },
+                { id: 'd3-q2-s2', text: '舞子海上散步道賞明石海峽大橋', mapQuery: 'Maiko Marine Promenade' }
               ]
             },
             {
@@ -751,11 +755,12 @@
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下午 3 點上神戶塔看港景，再去美利堅公園買星巴克城市杯！' },
               navQuery: 'Kobe Port Tower',
               sideQuests: [
-                { id: 'd3-q3-s1', text: '15:00 神戶塔（需訂位）＋ 3F Ready go round' },
-                { id: 'd3-q3-s2', text: '① 神戶最低山 & ② 六甲牧場冰淇淋' },
-                { id: 'd3-q3-s3', text: '③ 觀音屋起司蛋糕 Harborland 店' },
-                { id: 'd3-q3-s4', text: '美利堅公園＆星巴克買城市杯' },
-                { id: 'd3-q3-s5', text: '經過神戶港 BE KOBE ➔ 逛 Harbor Center' }
+                { id: 'd3-q3-s1', text: '15:00 神戶塔（需訂位）＋ 3F Ready go round', mapQuery: 'Kobe Port Tower' },
+                { id: 'd3-q3-s2', text: '① 神戶最低山（神戶塔下）', mapQuery: 'Kobe Port Tower' },
+                { id: 'd3-q3-s3', text: '② 六甲牧場冰淇淋', mapQuery: '六甲牧場カフェ 神戸ハーバーランド' },
+                { id: 'd3-q3-s4', text: '③ 觀音屋起司蛋糕 Harborland 店', mapQuery: '観音屋 ハーバーランドumieモザイク店' },
+                { id: 'd3-q3-s5', text: '美利堅公園＆星巴克買城市杯', mapQuery: 'Starbucks Kobe Meriken Park' },
+                { id: 'd3-q3-s6', text: '經過神戶港 BE KOBE ➔ 逛 Harbor Center', mapQuery: 'Kobe Harbor Center' }
               ]
             }
           ]
@@ -787,10 +792,10 @@
               dialogue: { emoji: '👧', speaker: '小女孩', text: '要餵企鵝、看飛鳥表演、跟聖誕麋鹿拍照，還要騎駱駝跟迷你馬！' },
               navQuery: 'Kobe Animal Kingdom',
               sideQuests: [
-                { id: 'd4-q1-s1', text: '早：Dorsia（三宮站周邊）➔ 10:00 神戶動物王國' },
-                { id: 'd4-q1-s2', text: '10:10 兔子互動 / 10:30 企鵝餵食 / 11:30 飛鳥表演 / 12:00 聖誕麋鹿拍照' },
-                { id: 'd4-q1-s3', text: '午：園區餐廳 & 12:15 貓頭鷹站手臂 & 12:15 鵜鶘飛行' },
-                { id: 'd4-q1-s4', text: '13:30 狗狗運動表演 / 騎駱駝 & 14:30 騎迷你馬 & 河馬解說' }
+                { id: 'd4-q1-s1', text: '早：Dorsia 復古喫茶店（三宮站周邊）', mapQuery: 'DORSIA Kobe Asahidori' },
+                { id: 'd4-q1-s2', text: '10:00 神戶動物王國：10:10 兔子 / 10:30 企鵝 / 11:30 飛鳥 / 12:00 聖誕麋鹿', mapQuery: 'Kobe Animal Kingdom' },
+                { id: 'd4-q1-s3', text: '午：園區餐廳 & 12:15 貓頭鷹站手臂 & 12:15 鵜鶘飛行', mapQuery: 'Kobe Animal Kingdom' },
+                { id: 'd4-q1-s4', text: '13:30 狗狗運動表演 / 騎駱駝 & 14:30 騎迷你馬 & 河馬解說', mapQuery: 'Kobe Animal Kingdom' }
               ]
             },
             {
@@ -814,9 +819,10 @@
               dialogue: { emoji: '👨', speaker: '爸爸', text: '晚上吃 Kikusui 神戶牛，再去買 Manneken 鬆餅跟 .donut！' },
               navQuery: 'Kobe Kikusui Steak-ya',
               sideQuests: [
-                { id: 'd4-q2-s1', text: '晚：17:45 Kobe Kikusui Steak-ya（需訂位）' },
-                { id: 'd4-q2-s2', text: 'Manneken 鬆餅 & 三宮 .donut' },
-                { id: 'd4-q2-s3', text: '逛神戶阪急百貨' }
+                { id: 'd4-q2-s1', text: '晚：17:45 Kobe Kikusui Steak-ya（需訂位）', mapQuery: 'Kobe Kikusui Steak-ya' },
+                { id: 'd4-q2-s2', text: 'Manneken 鬆餅', mapQuery: 'Manneken JR Sannomiya' },
+                { id: 'd4-q2-s3', text: '三宮 .donut 甜甜圈', mapQuery: '.donut Kobe Sannomiya' },
+                { id: 'd4-q2-s4', text: '逛神戶阪急百貨', mapQuery: 'Kobe Hankyu' }
               ]
             }
           ]
@@ -836,8 +842,8 @@
               lineColor: '#d97706',
               lineName: '三宮步行／City Loop',
               fromCode: '步行',
-              fromJp: '三宮',
-              fromKana: 'さんのみや',
+              fromJp: 'Daiwa Roynet Hotel KOBE',
+              fromKana: 'だいわるいねっと',
               toCode: '步行',
               toJp: '北野異人館・天滿神社',
               toKana: 'きたのいじんかん',
@@ -848,9 +854,10 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: '在教堂改造的 Freundlieb 喝咖啡吃三明治超有氣氛！' },
               navQuery: 'Freundlieb Kobe',
               sideQuests: [
-                { id: 'd5-q1-s1', text: '早：超商早餐' },
-                { id: 'd5-q1-s2', text: '天滿神社 & 北野異人館散步拍照' },
-                { id: 'd5-q1-s3', text: '午：10:00 Freundlieb 教堂咖啡' }
+                { id: 'd5-q1-s1', text: '早：超商早餐', mapQuery: 'Daiwa Roynet Hotel KOBE' },
+                { id: 'd5-q1-s2', text: '北野天滿神社', mapQuery: 'Kitano Tenman Shrine Kobe' },
+                { id: 'd5-q1-s3', text: '北野異人館散步拍照', mapQuery: 'Kitano Ijinkan-Gai Kobe' },
+                { id: 'd5-q1-s4', text: '午：10:00 Freundlieb 教堂咖啡', mapQuery: 'Freundlieb Kobe' }
               ]
             },
             {
@@ -874,9 +881,9 @@
               dialogue: { emoji: '👧', speaker: '小女孩', text: '25 公尺高的巨大聖誕樹點燈好漂亮，還有香香的香腸市集！' },
               navQuery: 'Kobe Nunobiki Herb Gardens',
               sideQuests: [
-                { id: 'd5-q2-s1', text: '12:30 出發 ➔ 逛布引香草園聖誕市集 & 香腸市集' },
-                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈 & 聖誕塔點燈' },
-                { id: 'd5-q2-s3', text: '25m 聖誕樹點燈（點燈就搭纜車下山）' }
+                { id: 'd5-q2-s1', text: '12:30 出發 ➔ 布引香草園聖誕市集 & 香腸市集', mapQuery: 'Kobe Nunobiki Herb Gardens' },
+                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈 & 聖誕塔點燈', mapQuery: 'Kobe Nunobiki Herb Gardens' },
+                { id: 'd5-q2-s3', text: '25m 聖誕樹點燈（點燈就搭纜車下山）', mapQuery: 'Kobe Nunobiki Ropeway' }
               ]
             },
             {
@@ -900,8 +907,8 @@
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下山搭一站地下鐵回三宮，晚上大口吃 Steakland 神戶牛！' },
               navQuery: 'Steakland Kobe',
               sideQuests: [
-                { id: 'd5-q3-s1', text: '下纜車走路 5 分鐘 ➔ 搭地下鐵至 S03 三宮' },
-                { id: 'd5-q3-s2', text: '晚：Steakland 神戶店 / 神戶館' }
+                { id: 'd5-q3-s1', text: '下纜車走路 5 分鐘 ➔ 新神戶站搭地下鐵至 S03 三宮', mapQuery: 'Shin-Kobe Station' },
+                { id: 'd5-q3-s2', text: '晚：Steakland 神戶店 / 神戶館', mapQuery: 'Steakland Kobe' }
               ]
             }
           ]
@@ -933,10 +940,13 @@
               dialogue: { emoji: '👩', speaker: '媽媽', text: '來倉敷吃果物小町白桃霜淇淋、廣榮堂吉備糰子，中午吃梅之木味噌豬排！' },
               navQuery: 'Kurashiki Bikan Historical Quarter',
               sideQuests: [
-                { id: 'd6-q1-s1', text: '早：超商早餐 ➔ 前往新神戶站搭新幹線到岡山 ➔ 轉乘 JR 到倉敷' },
-                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋 & 廣榮堂吉備糰子' },
-                { id: 'd6-q1-s3', text: '日本單寧布發源地 & 阿智神社' },
-                { id: 'd6-q1-s4', text: '午：梅之木味噌豬排 & 走惠比壽通商店街' }
+                { id: 'd6-q1-s1', text: '早：超商早餐 ➔ 新神戶搭新幹線到岡山 ➔ 轉 JR 到倉敷', mapQuery: 'Kurashiki Station' },
+                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋', mapQuery: '果物小町 倉敷' },
+                { id: 'd6-q1-s3', text: '廣榮堂吉備糰子', mapQuery: '廣榮堂 倉敷雄鶏店' },
+                { id: 'd6-q1-s4', text: '日本單寧布發源地（倉敷丹寧街）', mapQuery: 'Kurashiki Denim Street' },
+                { id: 'd6-q1-s5', text: '阿智神社', mapQuery: 'Achi Shrine Kurashiki' },
+                { id: 'd6-q1-s6', text: '午：梅之木味噌豬排', mapQuery: '味噌かつ梅の木 倉敷' },
+                { id: 'd6-q1-s7', text: '走惠比壽通商店街回車站', mapQuery: '倉敷えびす通商店街' }
               ]
             },
             {
@@ -955,15 +965,15 @@
               toKana: 'しろした',
               direction: 'JR 回岡山站 ➔ 轉乘路面電車（東山線）至城下',
               duration: 'JR 17 分 ＋ 路面電車 5 分',
-              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回神戶整理行李。',
+              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回神戶飯店整理行李。',
               warning: '',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '搭噹噹響的路面電車看黑黑的岡山城，回程在車上吃新幹線便當！' },
               navQuery: 'Okayama Castle',
               sideQuests: [
-                { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車' },
-                { id: 'd6-q2-s2', text: '參觀岡山城' },
-                { id: 'd6-q2-s3', text: '晚：新幹線便當 & 買星巴克岡山城市杯' },
-                { id: 'd6-q2-s4', text: '回到神戶飯店整理行李' }
+                { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車', mapQuery: 'Okayama Station' },
+                { id: 'd6-q2-s2', text: '參觀岡山城', mapQuery: 'Okayama Castle' },
+                { id: 'd6-q2-s3', text: '買星巴克岡山城市杯', mapQuery: 'Starbucks Okayama Station' },
+                { id: 'd6-q2-s4', text: '晚：新幹線便當 ➔ 回 Daiwa Roynet Hotel KOBE 整理行李', mapQuery: 'Daiwa Roynet Hotel KOBE' }
               ]
             }
           ]
@@ -983,21 +993,21 @@
               lineColor: '#009999',
               lineName: '計程車直達（請飯店代叫）',
               fromCode: 'TAXI',
-              fromJp: 'Daiwa 飯店',
+              fromJp: 'Daiwa Roynet Hotel KOBE',
               fromKana: 'ほてる',
               toCode: 'UKB',
               toJp: '神戸空港',
               toKana: 'こうべくうこう',
               direction: '請飯店櫃檯叫計程車直達神戶機場',
               duration: '車程約 20 分鐘',
-              exitInfo: '享用飯店早餐後請飯店叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
+              exitInfo: '享用飯店早餐後請 Daiwa Roynet Hotel KOBE 櫃檯叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
               warning: '🚕 提醒：請飯店叫計程車直達最省力，並務必於 09:00 提早報到＋預留退稅時間！',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '行李裝滿滿，請飯店叫計程車直達機場，提早報到辦退稅最安心！' },
               navQuery: 'Kobe Airport',
               sideQuests: [
-                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品' },
-                { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場' },
-                { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間' }
+                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品', mapQuery: 'Daiwa Roynet Hotel KOBE' },
+                { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場', mapQuery: 'Kobe Airport' },
+                { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間', mapQuery: 'Kobe Airport' }
               ]
             },
             {
@@ -1021,9 +1031,9 @@
               dialogue: { emoji: '👧', speaker: '小女孩', text: '去二航展望台看大飛機，下次還要跟爸比媽咪再來日本玩！' },
               navQuery: 'Kobe Airport Observation Deck',
               sideQuests: [
-                { id: 'd7-q2-s1', text: '逛免稅商店買伴手禮' },
-                { id: 'd7-q2-s2', text: '二航展望台看飛機拍照' },
-                { id: 'd7-q2-s3', text: '11:30 搭機平安返回溫暖的家' }
+                { id: 'd7-q2-s1', text: '逛免稅商店買伴手禮', mapQuery: 'Kobe Airport' },
+                { id: 'd7-q2-s2', text: '二航展望台看飛機拍照', mapQuery: 'Kobe Airport Observation Deck' },
+                { id: 'd7-q2-s3', text: '11:30 搭機平安返回溫暖的家', mapQuery: 'Kobe Airport' }
               ]
             }
           ]
@@ -1064,7 +1074,7 @@
       ];
 
       // ================= 3. 應用程式狀態 =================
-      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v4';
+      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v5';
       let state = {
         dayIdx: 0,
         questIdx: 0,
@@ -1566,6 +1576,12 @@
         return '🏁 本日最終關卡';
       }
 
+      const MINI_MAP_PIN_SVG =
+        '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>' +
+          '<circle cx="12" cy="9" r="2.6" fill="#FFFFFF"/>' +
+        '</svg>';
+
       function renderHud() {
         const body = document.getElementById('hud-scroll-body');
         const dayData = TRIP_DATA[state.dayIdx];
@@ -1607,13 +1623,21 @@
 
         const sidesHtml = q.sideQuests.map(sq => {
           const checked = !!state.completedSides[sq.id];
+          const sqMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(sq.mapQuery || q.navQuery);
           return (
-            '<label class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ' +
+            '<div class="flex items-center gap-2 p-2.5 rounded-xl border transition ' +
               (checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100') + '">' +
-              '<input type="checkbox" data-side-id="' + sq.id + '" class="side-checkbox mt-0.5 w-6 h-6 shrink-0 accent-emerald-600 rounded cursor-pointer" ' + (checked ? 'checked' : '') + ' />' +
-              '<span class="text-[16px] leading-relaxed font-bold flex-1 ' + (checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + sq.text + '</span>' +
-              '<span class="text-[13px] font-black shrink-0 mt-0.5 ' + (checked ? 'text-emerald-600' : 'text-amber-600') + '">+20</span>' +
-            '</label>'
+              '<label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">' +
+                '<input type="checkbox" data-side-id="' + sq.id + '" class="side-checkbox mt-0.5 w-6 h-6 shrink-0 accent-emerald-600 rounded cursor-pointer" ' + (checked ? 'checked' : '') + ' />' +
+                '<span class="text-[15.5px] leading-relaxed font-bold flex-1 break-words ' + (checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + sq.text + '</span>' +
+              '</label>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<a href="' + sqMapUrl + '" target="_blank" rel="noopener noreferrer" title="在 Google Maps 開啟" aria-label="在 Google Maps 開啟" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 flex items-center justify-center shadow-2xs active:scale-90 transition shrink-0">' +
+                  MINI_MAP_PIN_SVG +
+                '</a>' +
+                '<span class="text-[12px] font-black w-7 text-right shrink-0 ' + (checked ? 'text-emerald-600' : 'text-amber-600') + '">+20</span>' +
+              '</div>' +
+            '</div>'
           );
         }).join('');
 
@@ -1646,13 +1670,13 @@
             '<div class="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200">' +
               '<div class="flex-1 min-w-0">' +
                 '<div class="text-[12px] font-black text-slate-400">' + q.fromCode + '</div>' +
-                '<div class="text-[17px] sm:text-[18px] font-black text-slate-900 leading-tight">' + q.fromJp + '</div>' +
+                '<div class="text-[16px] sm:text-[17px] font-black text-slate-900 leading-tight">' + q.fromJp + '</div>' +
                 '<div class="text-[13px] text-slate-500 truncate mt-0.5">' + q.fromKana + '</div>' +
               '</div>' +
               '<div class="text-xl font-black text-amber-500 shrink-0">➔</div>' +
               '<div class="flex-1 min-w-0 text-right">' +
                 '<div class="text-[12px] font-black text-slate-400">' + q.toCode + '</div>' +
-                '<div class="text-[17px] sm:text-[18px] font-black text-slate-900 leading-tight">' + q.toJp + '</div>' +
+                '<div class="text-[16px] sm:text-[17px] font-black text-slate-900 leading-tight">' + q.toJp + '</div>' +
                 '<div class="text-[13px] text-slate-500 truncate mt-0.5">' + q.toKana + '</div>' +
               '</div>' +
             '</div>' +
@@ -1673,8 +1697,8 @@
           '</div>' +
 
           '<div class="space-y-2.5 pt-1">' +
-            '<div class="text-[15px] font-black text-slate-700">✨ 支線探索與必吃清單（勾選 +20 EXP）</div>' +
-            '<div class="space-y-2.5">' + sidesHtml + '</div>' +
+            '<div class="text-[15px] font-black text-slate-700">✨ 支線探索與必吃清單（勾選 +20 EXP｜點地標開地圖）</div>' +
+            '<div class="space-y-2">' + sidesHtml + '</div>' +
           '</div>';
       }
 
