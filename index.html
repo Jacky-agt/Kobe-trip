@@ -271,7 +271,7 @@
         </linearGradient>
       </defs>
 
-      <!-- 左側：爸爸（深棕色短髮與層次瀏海・米白針織圍巾・海軍藍羽絨衣・復古相機） -->
+      <!-- 左側：爸爸 -->
       <ellipse cx="24" cy="112" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="40" cy="112" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
       <path d="M15 74C15 66 49 66 49 74L51 105C51 108.5 48 111 44 111H20C16 111 13 108.5 13 105L15 74Z" fill="url(#dadCoatGrad)" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
@@ -298,7 +298,7 @@
       <ellipse cx="45" cy="52" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.78"/>
       <path d="M28 53.5Q32 57.2 36 53.5" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
 
-      <!-- 右側：媽媽（棕色及肩微內彎中長髮・妹妹頭齊瀏海・金色側邊髮夾・暖駝色雙排扣大衣・酒紅圍巾） -->
+      <!-- 右側：媽媽 -->
       <ellipse cx="108" cy="112" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="124" cy="112" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
       <path d="M93 46C93 20 139 20 139 46V67C139 74 133 77 127 74H105C99 77 93 74 93 67V46Z" fill="#8B5A3C" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
@@ -327,7 +327,7 @@
       <ellipse cx="128.5" cy="53.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.82"/>
       <path d="M112.2 54.8Q116 58.2 119.8 54.8" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
 
-      <!-- 正中央主角：小女孩（不戴帽・左右紅色蝴蝶結雙馬尾・空氣感雙瀏海・草莓粉毛領大衣・黃色斜背小包） -->
+      <!-- 正中央主角：小女孩 -->
       <ellipse cx="66.5" cy="113" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="81.5" cy="113" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
       <circle cx="56" cy="88" r="4.6" fill="#FFEBD8" stroke="#4A2E20" stroke-width="2.2"/>
@@ -358,7 +358,7 @@
     </svg>
   </template>
 
-  <!-- ================= 1. 頂部 2 列 RPG 狀態列（專為 iPhone 390px 放大字體且不重疊設計） ================= -->
+  <!-- ================= 1. 頂部 2 列 RPG 狀態列 ================= -->
   <header id="main-header" class="shrink-0 z-[500] bg-white/95 backdrop-blur-md border-b border-sky-200 shadow-sm pt-[env(safe-area-inset-top,0px)]">
     <div class="px-2.5 sm:px-3 py-2 flex flex-col gap-2">
       <!-- Row 1: LV + 迷你一家三口頭像 + EXP 條 + 右側按鈕群 -->
@@ -398,7 +398,7 @@
         </div>
       </div>
 
-      <!-- Row 2: 橫向捲動 Day 1 – Day 7 膠囊分頁（字體放大至 14px） -->
+      <!-- Row 2: 橫向捲動 Day 1 – Day 7 膠囊分頁 -->
       <div id="day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
         <!-- JS 動態生成 -->
       </div>
@@ -429,26 +429,26 @@
       </button>
     </div>
 
-    <!-- 右側 (桌機) / 下方 (手機)：支援「一般分割 / 全螢幕 / 收合」三態的 RPG 任務面板 -->
+    <!-- 右側 (桌機) / 下方 (手機)：支援「一般分割 / 任務列展開 / 收合」三態的 RPG 任務面板 -->
     <aside id="hud-panel" class="shrink-0 w-full md:w-[440px] lg:w-[480px] h-[54%] md:h-full bg-white border-t-2 md:border-t-0 md:border-l border-sky-200 flex flex-col z-[500] shadow-[0_-6px_20px_rgba(15,23,42,0.12)] transition-all duration-300">
 
-      <!-- 全螢幕模式專屬頂部返回列（僅在全螢幕時顯示） -->
+      <!-- 任務列全螢幕模式專屬頂部返回列 -->
       <div id="fullscreen-topbar" class="hidden shrink-0 bg-gradient-to-r from-sky-50 to-amber-50 border-b border-sky-200 px-3.5 py-2.5 flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <button id="exit-fullscreen-btn" type="button" class="px-3 py-1.5 rounded-xl text-[14px] font-black bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition cursor-pointer shrink-0">
             ← 返回地圖
           </button>
           <div id="fullscreen-day-title" class="text-[15px] font-black text-slate-800 truncate flex-1 text-right">
-            Day 1 三宮・umie
+            Day 1 三宮地區
           </div>
         </div>
-        <!-- 全螢幕模式下的 D1~D7 快速切換列 -->
+        <!-- 任務列全螢幕模式下的 D1~D7 快速切換列 -->
         <div id="fullscreen-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <!-- JS 動態生成 -->
         </div>
       </div>
 
-      <!-- HUD 頂部控制列（任務詳情 / 本日關卡 / 全螢幕 / 收合） -->
+      <!-- HUD 頂部控制列（任務詳情 / 本日關卡 / 任務列 / 收合） -->
       <div class="shrink-0 flex items-center justify-between gap-1.5 px-3 py-2 bg-sky-50 border-b border-sky-200 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="tab-detail-btn" type="button" class="px-3 py-1.5 rounded-lg text-[14px] font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer whitespace-nowrap">
@@ -460,10 +460,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="fullscreen-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap">
-            ⛶ 全螢幕
+          <button id="fullscreen-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">
+            ⛶ 任務列
           </button>
-          <button id="drawer-toggle-btn" type="button" class="md:hidden px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">
+          <button id="drawer-toggle-btn" type="button" class="md:hidden px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">
             ▼ 收合
           </button>
         </div>
@@ -476,7 +476,7 @@
     </aside>
   </div>
 
-  <!-- ================= 重置確認彈窗（取代 confirm()） ================= -->
+  <!-- ================= 重置確認彈窗 ================= -->
   <div id="reset-modal" class="hidden fixed inset-0 z-[950] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 text-center space-y-3.5">
       <div class="text-4xl">🔄</div>
@@ -498,18 +498,18 @@
     (function () {
       'use strict';
 
-      // ================= 1. 完整 7 日神戶・岡山・倉敷・姬路親子行程資料 (12/13 - 12/19) =================
+      // ================= 1. 完整 7 日神戶・岡山・倉敷親子行程資料 (12/13 - 12/19) =================
       const TRIP_DATA = [
         {
           day: 1,
-          date: '12/13 (日)',
-          shortTitle: '三宮・umie',
-          area: '神戶機場・神戶港 umie・神戶牛排',
+          date: '12/13 (日) 陰',
+          shortTitle: '三宮地區',
+          area: '神戶機場・三宮甜點美食・umie 聖誕市集',
           quests: [
             {
               id: 'd1-q1',
               title: '神戶機場 ➔ Daiwa 飯店 Check-in',
-              time: '08:20 登機 / 11:45 抵達',
+              time: '08:20 登機 / 11:45 神戶機場',
               coords: [34.6328, 135.2239],
               svgPos: [620, 420],
               lineColor: '#009999',
@@ -522,80 +522,81 @@
               toKana: 'さんのみや',
               direction: '往三宮（三宮行き）',
               duration: '18 分鐘｜¥340',
-              exitInfo: '航廈 2F 連通道直結；抵達三宮出站步行 5–7 分至 Daiwa 飯店寄放行李。',
+              exitInfo: '航廈 2F 連通道直結；抵達三宮步行前往 Daiwa 飯店辦理 Check-in 與寄放行李。',
               warning: '',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！我們到神戶了，搭捷運去飯店囉！' },
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！11:45 到神戶機場了，先去飯店放行李囉！' },
               navQuery: 'Daiwa Roynet Hotel Kobe Sannomiya',
               sideQuests: [
-                { id: 'd1-q1-s1', text: '搭乘 Port Liner 捷運欣賞海景進三宮' },
-                { id: 'd1-q1-s2', text: 'Daiwa 飯店 Check-in / 寄放行李' },
-                { id: 'd1-q1-s3', text: '三宮車站周邊吃點心補充體力' }
+                { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場' },
+                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa 飯店 Check-in' }
               ]
             },
             {
               id: 'd1-q2',
-              title: '神戶港 umie 與麵包超人博物館',
-              time: '下午漫步',
-              coords: [34.6798, 135.1835],
-              svgPos: [420, 310],
-              lineColor: '#00a0e9',
-              lineName: '神戶市營地下鐵 海岸線',
-              fromCode: 'K01',
-              fromJp: '三宮・花時計前',
-              fromKana: 'はなどけいまえ',
-              toCode: 'K04',
-              toJp: 'ハーバーランド',
-              toKana: 'はーばーらんど',
-              direction: '往新長田（新長田行き）',
-              duration: '5 分鐘｜¥210',
-              exitInfo: '走 DUO KOBE 地下街步行 5 分直達 umie 與麵包超人博物館。',
-              warning: '',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '哇！是麵包超人博物館，還有好漂亮的港邊聖誕市集！' },
-              navQuery: 'Kobe Anpanman Children Museum',
+              title: '三宮・大丸周邊甜點＆美食巡禮',
+              time: '午餐～下午（結束後回飯店）',
+              coords: [34.6897, 135.1901],
+              svgPos: [505, 220],
+              lineColor: '#e11d48',
+              lineName: '三宮・元町步行散策',
+              fromCode: '步行',
+              fromJp: 'Daiwa 飯店',
+              fromKana: 'だいわるいねっと',
+              toCode: '步行',
+              toJp: '三宮・大丸神戶店',
+              toKana: 'さんのみや・だいまる',
+              direction: '三宮中心街 ➔ 元町大丸周邊',
+              duration: '步行約 5–10 分鐘',
+              exitInfo: '依序收集三宮與大丸神戶店周邊必吃甜點、麵包與伴手禮，逛完先回飯店放戰利品。',
+              warning: '💡 提醒：Bakery RIKI 為週二、週三公休（週日正常營業）。',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: 'Harbs 千層蛋糕、Tooth tooth 跟茅乃舍一次收集！' },
+              navQuery: 'Daimaru Kobe',
               sideQuests: [
-                { id: 'd1-q2-s1', text: '麵包超人博物館拍照＆買造型麵包' },
-                { id: 'd1-q2-s2', text: '神戶港 umie 逛街＆聖誕燈飾打卡' },
-                { id: 'd1-q2-s3', text: 'Aeon 超市採買點心飲料與草莓' }
+                { id: 'd1-q2-s1', text: '午：① Harbs 千層蛋糕' },
+                { id: 'd1-q2-s2', text: '② Tooth tooth 甜點 & ③ Bakery RIKI（週二三休）' },
+                { id: 'd1-q2-s3', text: '④ 紗布蛋糕 & ⑤ 本神戶肉森谷商店' },
+                { id: 'd1-q2-s4', text: '⑥ 茅乃舍大丸神戶店 ➔ 先回飯店休息' }
               ]
             },
             {
               id: 'd1-q3',
-              title: '三宮神戶牛排晚餐',
-              time: '晚間',
-              coords: [34.6932, 135.1928],
-              svgPos: [505, 215],
-              lineColor: '#e11d48',
-              lineName: 'JR 神戶線（神戸 ➔ 三ノ宮）',
-              fromCode: 'JR-A63',
-              fromJp: '神戸',
-              fromKana: 'こうべ',
-              toCode: 'JR-A61',
-              toJp: '三ノ宮',
-              toKana: 'さんのみや',
-              direction: '往三ノ宮・大阪方面',
-              duration: '3 分鐘｜¥140',
-              exitInfo: '三宮站出站步行 3–5 分即達人氣神戶牛鐵板燒餐廳。',
+              title: 'umie 聖誕市集・神座拉麵＆逛街',
+              time: '傍晚～晚間',
+              coords: [34.6798, 135.1835],
+              svgPos: [420, 310],
+              lineColor: '#00a0e9',
+              lineName: 'City Loop 循環巴士（CL14 ⇄ CL1）',
+              fromCode: 'CL14',
+              fromJp: '三宮站周邊 (CL14)',
+              fromKana: 'さんのみや',
+              toCode: 'CL1',
+              toJp: 'ハーバーランド (CL1)',
+              toKana: 'はーばーらんど',
+              direction: '去程 CL14 搭到 CL1／回程 CL1 搭到 CL14',
+              duration: '巴士約 15–20 分鐘',
+              exitInfo: '逛 umie 聖誕市集與吃神座拉麵，順逛 UQ、Muji、Aeon 超市，再搭 CL1 回 CL14。',
               warning: '',
-              dialogue: { emoji: '👨', speaker: '爸爸', text: '第一晚就用入口即化的神戶牛排幫大家補充體力！' },
-              navQuery: 'Kobe Beef Steak Sannomiya',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '逛完 umie 聖誕市集吃神座拉麵，再去逛 Aeon 跟扭蛋！' },
+              navQuery: 'Kobe Harborland umie',
               sideQuests: [
-                { id: 'd1-q3-s1', text: '享用主廚現煎神戶牛排大餐' },
-                { id: 'd1-q3-s2', text: '散步回飯店休息泡澡' },
-                { id: 'd1-q3-s3', text: '確認明天須磨海洋世界門票與時間' }
+                { id: 'd1-q3-s1', text: 'CL14 搭到 CL1 ➔ 逛 umie 聖誕市集' },
+                { id: 'd1-q3-s2', text: '晚：Umie 神座拉麵' },
+                { id: 'd1-q3-s3', text: '① UQ 神戶三宮 / ② Muji / ③ Umie Aeon 超市' },
+                { id: 'd1-q3-s4', text: 'CL1 搭回 CL14 ➔ 扭蛋、鉤織書、文具' }
               ]
             }
           ]
         },
         {
           day: 2,
-          date: '12/14 (一)',
+          date: '12/14 (一) 雨',
           shortTitle: '須磨海洋世界',
-          area: '須磨海洋世界・元町商店街',
+          area: '須磨海洋世界・垂水 Outlet・Ishida 晚餐',
           quests: [
             {
               id: 'd2-q1',
-              title: '神戶須磨海洋世界看虎鯨表演',
-              time: '10:30 – 15:30',
+              title: '神戶須磨海洋世界（海豚・虎鯨・餵食秀）',
+              time: '10:00 – 14:30（早：飯店早餐）',
               coords: [34.6439, 135.1283],
               svgPos: [250, 340],
               lineColor: '#0072bc',
@@ -608,54 +609,106 @@
               toKana: 'すまかいひんこうえん',
               direction: '往西明石・姫路方面',
               duration: '12 分鐘｜¥190',
-              exitInfo: '出「南口」直走約 5 分鐘即達園區入口。',
+              exitInfo: '享用飯店早餐後出發，出「南口」步行約 5 分鐘即達園區入口。',
               warning: '⚠️ 防呆提醒：「須磨海浜公園」只停【普通車（Local）】！新快速與快速皆不停靠。',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '西日本唯一的虎鯨表演！坐中後排就不會被潑濕喔！' },
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '11:00 看海豚、11:45 看大虎鯨，還有企鵝散步喔！' },
               navQuery: 'Kobe Suma Sea World',
               sideQuests: [
-                { id: 'd2-q1-s1', text: '觀賞震撼虎鯨表演（Orca Stadium）' },
-                { id: 'd2-q1-s2', text: '海豚表演與企鵝散步餵食秀' },
-                { id: 'd2-q1-s3', text: '水母與熱帶魚館拍照留念' }
+                { id: 'd2-q1-s1', text: '早：飯店早餐 ➔ 10:00 入園須磨海洋世界' },
+                { id: 'd2-q1-s2', text: '11:00 海豚表演 & 11:45 虎鯨表演' },
+                { id: 'd2-q1-s3', text: '12:00 企鵝 / 12:30 海獅 / 12:45 海豹餵食' },
+                { id: 'd2-q1-s4', text: '午：園區餐廳 & 13:45 企鵝散步' }
               ]
             },
             {
               id: 'd2-q2',
-              title: '三宮商店街與元町美食散步',
-              time: '傍晚 – 晚間',
-              coords: [34.6913, 135.1932],
-              svgPos: [500, 220],
-              lineColor: '#0072bc',
+              title: '垂水站・三井 Outlet＆BE KOBE 明石大橋',
+              time: '15:00 搭 JR 到垂水站',
+              coords: [34.6263, 135.0497],
+              svgPos: [165, 355],
+              lineColor: '#d97706',
               lineName: 'JR 神戶線（普通車）',
               fromCode: 'JR-A67',
               fromJp: '須磨海浜公園',
               fromKana: 'すまかいひんこうえん',
+              toCode: 'JR-A70',
+              toJp: '垂水',
+              toKana: 'たるみ',
+              direction: '往西明石・姫路方面',
+              duration: '6 分鐘｜¥180',
+              exitInfo: '垂水站西口步行約 9 分鐘（或搭免費接駁車）即達三井 Outlet 瑪林匹亞神戶。',
+              warning: '',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '下午來垂水三井 Outlet 逛 Montbell，順便拍 BE KOBE 跟明石大橋！' },
+              navQuery: 'Mitsui Outlet Park Marine Pia Kobe',
+              sideQuests: [
+                { id: 'd2-q2-s1', text: '① 三井 Outlet（瑪林匹亞神戶）逛街' },
+                { id: 'd2-q2-s2', text: '② Montbell 戶外服飾採買' },
+                { id: 'd2-q2-s3', text: '③ BE KOBE 打卡＋遠眺明石海峽大橋' }
+              ]
+            },
+            {
+              id: 'd2-q3',
+              title: '回三宮晚餐：19:00 Ishida（已訂位）',
+              time: '19:00 晚餐＆超市採買',
+              coords: [34.6932, 135.1928],
+              svgPos: [505, 220],
+              lineColor: '#e11d48',
+              lineName: 'JR 神戶線（快速／普通）',
+              fromCode: 'JR-A70',
+              fromJp: '垂水',
+              fromKana: 'たるみ',
               toCode: 'JR-A61',
-              toJp: '三ノ宮・元町',
+              toJp: '三ノ宮',
               toKana: 'さんのみや',
               direction: '往三ノ宮・大阪方面',
-              duration: '12 分鐘｜¥190',
-              exitInfo: '全天候遮雨棚商店街，逛街吃點心超輕鬆。',
-              warning: '',
-              dialogue: { emoji: '👩', speaker: '媽媽', text: '去吃 Harbs 千層蛋糕跟現炸森谷可樂餅吧！' },
-              navQuery: 'Sannomiya Center Gai Kobe',
+              duration: '17 分鐘｜¥310',
+              exitInfo: '預留車程回到三宮準時赴約 19:00 Ishida，餐後順路逛 Kohyo 超市三宮店。',
+              warning: '✅ 訂位確認：19:00 Ishida 已訂位，建議 18:15 前從垂水搭車返回三宮。',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '晚上吃已訂位的 Ishida 神戶牛，吃完再去 Kohyo 超市買草莓！' },
+              navQuery: 'Kobe Beef Steak Ishida Sannomiya',
               sideQuests: [
-                { id: 'd2-q2-s1', text: 'Harbs 水果千層蛋糕下午茶' },
-                { id: 'd2-q2-s2', text: '元町本神戶肉森谷商店現炸可樂餅' },
-                { id: 'd2-q2-s3', text: '三宮中心街藥妝＆文具雜貨採買' }
+                { id: 'd2-q3-s1', text: '搭 JR 回三宮站' },
+                { id: 'd2-q3-s2', text: '晚：19:00 Ishida 神戶牛排（已訂位）' },
+                { id: 'd2-q3-s3', text: 'Kohyo 超市三宮店補貨點心飲料' }
               ]
             }
           ]
         },
         {
           day: 3,
-          date: '12/15 (二)',
-          shortTitle: '明石・動物王國',
-          area: '明石海峽大橋・神戶動物王國',
+          date: '12/15 (二) 陰',
+          shortTitle: '明石・神戶港',
+          area: '西村咖啡・生田神社・舞子大橋・神戶塔',
           quests: [
             {
               id: 'd3-q1',
-              title: '明石海峽大橋與舞子海上散步道',
+              title: '西村咖啡早餐 ➔ 生田神社參拜',
               time: '上午',
+              coords: [34.6949, 135.1906],
+              svgPos: [510, 195],
+              lineColor: '#d97706',
+              lineName: '三宮步行',
+              fromCode: '步行',
+              fromJp: '西村咖啡三宮店',
+              fromKana: 'にしむらこーひー',
+              toCode: '步行',
+              toJp: '生田神社',
+              toKana: 'いくたじんじゃ',
+              direction: '三宮站北側步行 3–5 分鐘',
+              duration: '步行約 5 分鐘',
+              exitInfo: '先到復古經典的 Nishimura’s Coffee 享用早餐，再散步到生田神社參拜。',
+              warning: '',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '先去西村咖啡喝杯熱拿鐵吃早餐，再去生田神社走走！' },
+              navQuery: 'Ikuta Shrine Kobe',
+              sideQuests: [
+                { id: 'd3-q1-s1', text: '早：Nishimura’s Coffee 西村咖啡三宮店' },
+                { id: 'd3-q1-s2', text: '生田神社參拜＆朱紅鳥居拍照' }
+              ]
+            },
+            {
+              id: 'd3-q2',
+              title: '明石海峽大橋・舞子海上散步道',
+              time: '上午～中午',
               coords: [34.6311, 135.0342],
               svgPos: [130, 360],
               lineColor: '#0072bc',
@@ -668,24 +721,59 @@
               toKana: 'まいこ',
               direction: '往西明石・姫路方面',
               duration: '19 分鐘｜¥310',
-              exitInfo: '出站往海側步行 5 分鐘即達舞子海上散步道。',
+              exitInfo: '出站往海側步行 5 分鐘即達舞子海上散步道入口。',
               warning: '⚠️ 防呆提醒：JR「新快速」不停舞子站！請搭【快速】或【普通】。',
-              dialogue: { emoji: '👩', speaker: '媽媽', text: '在明石海峽大橋的透明玻璃步道上看海景好壯觀！' },
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '踩在透明玻璃步道上看底下的大海好刺激喔！' },
               navQuery: 'Maiko Marine Promenade',
               sideQuests: [
-                { id: 'd3-q1-s1', text: '挑戰舞子海上透明玻璃獨木橋' },
-                { id: 'd3-q1-s2', text: '8F 展望室 Tom’s cafe 喝咖啡賞海景' },
-                { id: 'd3-q1-s3', text: '孫文紀念館（移情閣）外觀拍照' }
+                { id: 'd3-q2-s1', text: '搭 JR 到舞子站' },
+                { id: 'd3-q2-s2', text: '舞子海上散步道賞明石海峽大橋' }
               ]
             },
             {
-              id: 'd3-q2',
-              title: '神戶動物王國近距離看水豚與鳥類',
-              time: '下午',
+              id: 'd3-q3',
+              title: '15:00 神戶塔（需訂位）＆神戶港美利堅公園',
+              time: '15:00 – 傍晚',
+              coords: [34.6826, 135.1867],
+              svgPos: [435, 305],
+              lineColor: '#e11d48',
+              lineName: 'JR 神戶線（舞子 ➔ 元町／神戸）',
+              fromCode: 'JR-A71',
+              fromJp: '舞子',
+              fromKana: 'まいこ',
+              toCode: 'JR-A62',
+              toJp: '元町（神戶港塔）',
+              toKana: 'もとまち',
+              direction: '往三ノ宮・大阪方面（元町出站步行 10 分）',
+              duration: 'JR 17 分 ＋ 步行 10 分',
+              exitInfo: '登神戶塔與 3F Ready go round 旋轉咖啡廳，沿美利堅公園、BE KOBE 漫步至 Harbor Center。',
+              warning: '🔴 重要提醒：15:00 神戶塔（需訂位）＋ 3F Ready go round，請提早確認預約時段！',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '下午 3 點上神戶塔看港景，再去美利堅公園買星巴克城市杯！' },
+              navQuery: 'Kobe Port Tower',
+              sideQuests: [
+                { id: 'd3-q3-s1', text: '15:00 神戶塔（需訂位）＋ 3F Ready go round' },
+                { id: 'd3-q3-s2', text: '① 神戶最低山 & ② 六甲牧場冰淇淋' },
+                { id: 'd3-q3-s3', text: '③ 觀音屋起司蛋糕 Harborland 店' },
+                { id: 'd3-q3-s4', text: '美利堅公園＆星巴克買城市杯' },
+                { id: 'd3-q3-s5', text: '經過神戶港 BE KOBE ➔ 逛 Harbor Center' }
+              ]
+            }
+          ]
+        },
+        {
+          day: 4,
+          date: '12/16 (三) 陰',
+          shortTitle: '神戶動物王國',
+          area: 'Dorsia 早餐・神戶動物王國・Kikusui 牛排',
+          quests: [
+            {
+              id: 'd4-q1',
+              title: 'Dorsia 早餐 ➔ 神戶動物王國全天互動',
+              time: '10:00 – 15:30',
               coords: [34.6548, 135.2223],
               svgPos: [600, 355],
               lineColor: '#009999',
-              lineName: 'JR 轉 Port Liner ポートライナー',
+              lineName: 'Port Liner ポートライナー',
               fromCode: 'P01',
               fromJp: '三宮',
               fromKana: 'さんのみや',
@@ -693,101 +781,42 @@
               toJp: '計算科学センター',
               toKana: 'けいさんかがくせんたー',
               direction: '往神戶機場（神戸空港行き）',
-              duration: 'Port Liner 14 分鐘｜¥290',
-              exitInfo: '出剪票口下樓步行 1 分鐘即達正門，全室內恆溫溫室不怕冷。',
+              duration: '14 分鐘｜¥290',
+              exitInfo: '三宮站周邊吃 Dorsia 早餐後搭車，出站下樓步行 1 分鐘即達園區正門。',
               warning: '⚠️ 務必搭【神戸空港行き】，勿搭到支線「北埠頭行き」。',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '水豚君就在我旁邊，還有飛鳥從頭頂飛過去！' },
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '要餵企鵝、看飛鳥表演、跟聖誕麋鹿拍照，還要騎駱駝跟迷你馬！' },
               navQuery: 'Kobe Animal Kingdom',
               sideQuests: [
-                { id: 'd3-q2-s1', text: '近距離餵食水豚與陸龜' },
-                { id: 'd3-q2-s2', text: '觀賞震撼飛鳥低空掠過秀' },
-                { id: 'd3-q2-s3', text: '看小貓熊與鯨頭鸛拍照' }
-              ]
-            }
-          ]
-        },
-        {
-          day: 4,
-          date: '12/16 (三)',
-          shortTitle: '岡山城・後樂園',
-          area: '新幹線移動岡山・後樂園・岡山城',
-          quests: [
-            {
-              id: 'd4-q1',
-              title: '新幹線前往岡山站飯店寄放行李',
-              time: '上午移動',
-              coords: [34.6664, 133.9181],
-              svgPos: [255, 195],
-              lineColor: '#003380',
-              lineName: '地鐵西神線 ＋ 山陽新幹線',
-              fromCode: 'S02',
-              fromJp: '新神戸',
-              fromKana: 'しんこうべ',
-              toCode: '新幹線',
-              toJp: '岡山',
-              toKana: 'おかやま',
-              direction: '山陽新幹線往岡山・博多方面',
-              duration: '新幹線約 32 分鐘',
-              exitInfo: '抵達岡山站後出站步行至飯店寄放行李，輕裝展開晴天之國冒險。',
-              warning: '',
-              dialogue: { emoji: '👨', speaker: '爸爸', text: '搭山陽新幹線咻一下 32 分鐘就到桃太郎的故鄉岡山囉！' },
-              navQuery: 'Okayama Station',
-              sideQuests: [
-                { id: 'd4-q1-s1', text: '與岡山站前桃太郎銅像合照' },
-                { id: 'd4-q1-s2', text: '岡山站周邊飯店寄放行李' },
-                { id: 'd4-q1-s3', text: '品嚐岡山站人氣多蜜醬豬排飯' }
+                { id: 'd4-q1-s1', text: '早：Dorsia（三宮站周邊）➔ 10:00 神戶動物王國' },
+                { id: 'd4-q1-s2', text: '10:10 兔子互動 / 10:30 企鵝餵食 / 11:30 飛鳥表演 / 12:00 聖誕麋鹿拍照' },
+                { id: 'd4-q1-s3', text: '午：園區餐廳 & 12:15 貓頭鷹站手臂 & 12:15 鵜鶘飛行' },
+                { id: 'd4-q1-s4', text: '13:30 狗狗運動表演 / 騎駱駝 & 14:30 騎迷你馬 & 河馬解說' }
               ]
             },
             {
               id: 'd4-q2',
-              title: '岡山後樂園散步',
-              time: '中午 – 下午',
-              coords: [34.6680, 133.9355],
-              svgPos: [305, 155],
+              title: '17:45 Kobe Kikusui 牛排＆三宮甜點',
+              time: '17:45 晚餐（需訂位）',
+              coords: [34.6929, 135.1950],
+              svgPos: [505, 220],
               lineColor: '#e11d48',
-              lineName: '岡山路面電車（東山線）',
-              fromCode: 'H01',
-              fromJp: '岡山駅前',
-              fromKana: 'おかやまえきまえ',
-              toCode: 'H04',
-              toJp: '城下',
-              toKana: 'しろした',
-              direction: '往東山（東山行き）',
-              duration: '電車 5 分 (¥140) ＋ 步行 10 分',
-              exitInfo: '日本三大名園之一，寬廣草坪與池塘非常適合親子悠閒散步。',
-              warning: '',
-              dialogue: { emoji: '👩', speaker: '媽媽', text: '在後樂園一邊散步一邊吃吉備糰子配抹茶好愜意！' },
-              navQuery: 'Okayama Korakuen',
+              lineName: 'Port Liner ポートライナー',
+              fromCode: 'P08',
+              fromJp: '計算科学センター',
+              fromKana: 'けいさんかがくせんたー',
+              toCode: 'P01',
+              toJp: '三宮',
+              toKana: 'さんのみや',
+              direction: '往三宮（三宮行き）',
+              duration: '14 分鐘｜¥290',
+              exitInfo: '回三宮享用 17:45 Kikusui 牛排，飯後順逛 Manneken 鬆餅、.donut 與神戶阪急。',
+              warning: '🔴 重要提醒：17:45 Kobe Kikusui Steak-ya（需訂位），請確認預約狀態！',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '晚上吃 Kikusui 神戶牛，再去買 Manneken 鬆餅跟 .donut！' },
+              navQuery: 'Kobe Kikusui Steak-ya',
               sideQuests: [
-                { id: 'd4-q2-s1', text: '體驗噹噹響的岡山路面電車' },
-                { id: 'd4-q2-s2', text: '漫步唯心山與澤之池拍照' },
-                { id: 'd4-q2-s3', text: '品嚐名產吉備糰子與白桃點心' }
-              ]
-            },
-            {
-              id: 'd4-q3',
-              title: '岡山城天守閣',
-              time: '下午',
-              coords: [34.6652, 133.9360],
-              svgPos: [330, 210],
-              lineColor: '#334155',
-              lineName: '徒歩（過月見橋直達）',
-              fromCode: '步行',
-              fromJp: '岡山後樂園 南門',
-              fromKana: 'こうらくえん',
-              toCode: '步行',
-              toJp: '岡山城（烏城）',
-              toKana: 'おかやまじょう',
-              direction: '走過旭川月見橋',
-              duration: '步行 5 分鐘',
-              exitInfo: '外觀漆黑如烏鴉的「烏城」，館內可互動體驗備前燒與城主服飾。',
-              warning: '',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '黑漆漆的岡山城好酷喔！屋頂還有金色的魚！' },
-              navQuery: 'Okayama Castle',
-              sideQuests: [
-                { id: 'd4-q3-s1', text: '登岡山城天守閣眺望旭川' },
-                { id: 'd4-q3-s2', text: '在烏城咖啡館吃季節水果聖代' },
-                { id: 'd4-q3-s3', text: '逛岡山 Aeon Mall 吃晚餐' }
+                { id: 'd4-q2-s1', text: '晚：17:45 Kobe Kikusui Steak-ya（需訂位）' },
+                { id: 'd4-q2-s2', text: 'Manneken 鬆餅 & 三宮 .donut' },
+                { id: 'd4-q2-s3', text: '逛神戶阪急百貨' }
               ]
             }
           ]
@@ -795,59 +824,84 @@
         {
           day: 5,
           date: '12/17 (四)',
-          shortTitle: '倉敷美觀',
-          area: '倉敷美觀地區・三井 Outlet 倉敷',
+          shortTitle: '神社・香草園',
+          area: '北野異人館・教堂咖啡・布引香草園點燈',
           quests: [
             {
               id: 'd5-q1',
-              title: '倉敷美觀地區運河遊船與白壁老街',
-              time: '上午 – 午餐',
-              coords: [34.5960, 133.7717],
-              svgPos: [140, 175],
-              lineColor: '#0072bc',
-              lineName: 'JR 山陽本線',
-              fromCode: 'JR-W01',
-              fromJp: '岡山',
-              fromKana: 'おかやま',
-              toCode: 'JR-W05',
-              toJp: '倉敷',
-              toKana: 'くらしき',
-              direction: '往倉敷・福山方面',
-              duration: '17 分鐘｜¥330',
-              exitInfo: '出「南口」沿商店街步行 10–12 分即達美觀地區，建議先去旅遊案內所買遊船票。',
+              title: '天滿神社・北野異人館・Freundlieb 教堂咖啡',
+              time: '上午（10:00 教堂咖啡）',
+              coords: [34.7007, 135.1899],
+              svgPos: [480, 175],
+              lineColor: '#d97706',
+              lineName: '三宮步行／City Loop',
+              fromCode: '步行',
+              fromJp: '三宮',
+              fromKana: 'さんのみや',
+              toCode: '步行',
+              toJp: '北野異人館・天滿神社',
+              toKana: 'きたのいじんかん',
+              direction: '沿北野坂緩步上行',
+              duration: '步行約 12–15 分鐘',
+              exitInfo: '超商簡單早餐後逛北野天滿神社與異人館，10:00 到絕美的 Freundlieb 教堂咖啡吃早午餐。',
               warning: '',
-              dialogue: { emoji: '👩', speaker: '媽媽', text: '先去買倉敷川遊船票，再逛白壁老街跟 MT 紙膠帶！' },
-              navQuery: 'Kurashiki Bikan Historical Quarter',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '在教堂改造的 Freundlieb 喝咖啡吃三明治超有氣氛！' },
+              navQuery: 'Freundlieb Kobe',
               sideQuests: [
-                { id: 'd5-q1-s1', text: '搭乘倉敷川遊船戴斗笠賞柳樹' },
-                { id: 'd5-q1-s2', text: '倉敷丹寧街＆如竹堂 MT 紙膠帶' },
-                { id: 'd5-q1-s3', text: '品嚐果物小町白桃霜淇淋與味噌豬排' }
+                { id: 'd5-q1-s1', text: '早：超商早餐' },
+                { id: 'd5-q1-s2', text: '天滿神社 & 北野異人館散步拍照' },
+                { id: 'd5-q1-s3', text: '午：10:00 Freundlieb 教堂咖啡' }
               ]
             },
             {
               id: 'd5-q2',
-              title: '三井 Outlet Park 倉敷',
-              time: '下午 – 傍晚',
-              coords: [34.6054, 133.7652],
-              svgPos: [170, 115],
-              lineColor: '#d97706',
-              lineName: '徒歩（經倉敷車站北口）',
-              fromCode: '步行',
-              fromJp: '倉敷美觀地區',
-              fromKana: 'くらしき',
-              toCode: '步行',
-              toJp: '三井 Outlet 倉敷',
-              toKana: 'あうとれっと',
-              direction: '穿過倉敷車站往北口步行 3 分鐘',
-              duration: '步行約 15 分鐘',
-              exitInfo: '緊鄰 Ario 倉敷商場，有兒童遊戲區與寬敞美食街，全家購物超好逛。',
-              warning: '',
-              dialogue: { emoji: '👨', speaker: '爸爸', text: '下午來三井 Outlet 幫全家添購戰利品，順便吃晚餐！' },
-              navQuery: 'Mitsui Outlet Park Kurashiki',
+              title: '布引香草園聖誕市集＆25m 聖誕樹點燈',
+              time: '12:30 出發 ～ 點燈後下山',
+              coords: [34.7166, 135.1920],
+              svgPos: [525, 135],
+              lineColor: '#10b981',
+              lineName: '神戶布引纜車（ロープウェイ）',
+              fromCode: '纜車',
+              fromJp: 'ハーブ園山麓駅',
+              fromKana: 'さんろくえき',
+              toCode: '纜車',
+              toJp: 'ハーブ園山頂駅',
+              toKana: 'さんちょうえき',
+              direction: '12:30 出發搭纜車上山',
+              duration: '纜車約 10 分鐘',
+              exitInfo: '山上逛聖誕市集與香腸市集，欣賞紅葉光之迴廊、聖誕塔與 25m 聖誕樹點燈，點燈後就搭纜車下山。',
+              warning: '🧥 山上傍晚氣溫較低，記得幫一家三口多備保暖外套與圍巾。',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '25 公尺高的巨大聖誕樹點燈好漂亮，還有香香的香腸市集！' },
+              navQuery: 'Kobe Nunobiki Herb Gardens',
               sideQuests: [
-                { id: 'd5-q2-s1', text: '三井 Outlet 倉敷盡情採買冬衣' },
-                { id: 'd5-q2-s2', text: 'Ario 倉敷逛親子用品與玩具' },
-                { id: 'd5-q2-s3', text: '買廣榮堂吉備糰子當伴手禮' }
+                { id: 'd5-q2-s1', text: '12:30 出發 ➔ 逛布引香草園聖誕市集 & 香腸市集' },
+                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈 & 聖誕塔點燈' },
+                { id: 'd5-q2-s3', text: '25m 聖誕樹點燈（點燈就搭纜車下山）' }
+              ]
+            },
+            {
+              id: 'd5-q3',
+              title: '搭地下鐵回 S03 ➔ 晚餐 Steakland',
+              time: '晚間',
+              coords: [34.6935, 135.1927],
+              svgPos: [505, 220],
+              lineColor: '#009999',
+              lineName: '神戶市營地下鐵 西神・山手線',
+              fromCode: 'S02',
+              fromJp: '新神戸',
+              fromKana: 'しんこうべ',
+              toCode: 'S03',
+              toJp: '三宮',
+              toKana: 'さんのみや',
+              direction: '往西神中央方面（1 站即達）',
+              duration: '走路 5 分 ＋ 地鐵 2 分｜¥210',
+              exitInfo: '下纜車走路 5 分鐘到新神戶站搭地下鐵至 S03 三宮，前往 Steakland 神戶店/館吃晚餐。',
+              warning: '',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '下山搭一站地下鐵回三宮，晚上大口吃 Steakland 神戶牛！' },
+              navQuery: 'Steakland Kobe',
+              sideQuests: [
+                { id: 'd5-q3-s1', text: '下纜車走路 5 分鐘 ➔ 搭地下鐵至 S03 三宮' },
+                { id: 'd5-q3-s2', text: '晚：Steakland 神戶店 / 神戶館' }
               ]
             }
           ]
@@ -855,59 +909,61 @@
         {
           day: 6,
           date: '12/18 (五)',
-          shortTitle: '姬路城・神戶',
-          area: '世界遺產姬路城・返回神戶最後採買',
+          shortTitle: '岡山・倉敷',
+          area: '倉敷美觀地區・岡山城・新幹線便當',
           quests: [
             {
               id: 'd6-q1',
-              title: '世界遺產 姬路城（白鷺城）',
-              time: '上午 – 午餐',
-              coords: [34.8394, 134.6939],
-              svgPos: [350, 120],
+              title: '新幹線往岡山 ➔ 倉敷美觀地區散策',
+              time: '上午～午餐（早：超商早餐）',
+              coords: [34.5960, 133.7717],
+              svgPos: [140, 175],
               lineColor: '#003380',
-              lineName: '山陽新幹線（岡山 ➔ 姫路）',
-              fromCode: '新幹線',
-              fromJp: '岡山',
-              fromKana: 'おかやま',
-              toCode: '新幹線',
-              toJp: '姫路',
-              toKana: 'ひめじ',
-              direction: '山陽新幹線往新大阪・東京方面',
-              duration: '新幹線約 20 分鐘',
-              exitInfo: '先在姬路站寄放行李，出中央口沿大手前通直走 15 分鐘（或搭循環巴士 5 分）即達姬路城。',
+              lineName: '新神戶 ➔ 山陽新幹線 ➔ JR 倉敷',
+              fromCode: 'S02',
+              fromJp: '新神戸 ➔ 岡山',
+              fromKana: 'しんこうべ・おかやま',
+              toCode: 'JR-W05',
+              toJp: '倉敷（美觀地區）',
+              toKana: 'くらしき',
+              direction: '山陽新幹線到岡山 ➔ 轉乘 JR 山陽本線到倉敷',
+              duration: '新幹線 32 分 ＋ JR 17 分',
+              exitInfo: '三宮前往新神戶站（可搭地鐵西神線 1 站即達），抵倉敷後步行至美觀地區逛街吃午餐。',
               warning: '',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '哇！白色的姬路城好像大城堡，跟黑黑的岡山城完全不一樣！' },
-              navQuery: 'Himeji Castle',
+              dialogue: { emoji: '👩', speaker: '媽媽', text: '來倉敷吃果物小町白桃霜淇淋、廣榮堂吉備糰子，中午吃梅之木味噌豬排！' },
+              navQuery: 'Kurashiki Bikan Historical Quarter',
               sideQuests: [
-                { id: 'd6-q1-s1', text: '姬路城大天守閣拍照打卡' },
-                { id: 'd6-q1-s2', text: '逛大手前通與御幸通商店街吃午餐' },
-                { id: 'd6-q1-s3', text: '品嚐姬路名產杏仁吐司或穴子飯' }
+                { id: 'd6-q1-s1', text: '早：超商早餐 ➔ 前往新神戶站搭新幹線到岡山 ➔ 轉乘 JR 到倉敷' },
+                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋 & 廣榮堂吉備糰子' },
+                { id: 'd6-q1-s3', text: '日本單寧布發源地 & 阿智神社' },
+                { id: 'd6-q1-s4', text: '午：梅之木味噌豬排 & 走惠比壽通商店街' }
               ]
             },
             {
               id: 'd6-q2',
-              title: '返回神戶三宮最後採買＆打包',
-              time: '下午 – 晚間',
-              coords: [34.6937, 135.1955],
-              svgPos: [510, 215],
-              lineColor: '#0072bc',
-              lineName: 'JR 神戶線（新快速）',
-              fromCode: 'JR-A85',
-              fromJp: '姫路',
-              fromKana: 'ひめじ',
-              toCode: 'JR-A61',
-              toJp: '三ノ宮',
-              toKana: 'さんのみや',
-              direction: '新快速往三ノ宮・大阪方面',
-              duration: '40 分鐘｜¥990',
-              exitInfo: '回到熟悉的三宮，把握最後一晚補齊藥妝、神戶布丁與伴手禮！',
+              title: '岡山路面電車 ➔ 岡山城 ➔ 回程整理行李',
+              time: '下午～晚間',
+              coords: [34.6652, 133.9360],
+              svgPos: [305, 175],
+              lineColor: '#e11d48',
+              lineName: 'JR 山陽本線 ＋ 岡山路面電車',
+              fromCode: 'JR-W05',
+              fromJp: '倉敷 ➔ 岡山站',
+              fromKana: 'くらしき・おかやま',
+              toCode: 'H04',
+              toJp: '城下（岡山城）',
+              toKana: 'しろした',
+              direction: 'JR 回岡山站 ➔ 轉乘路面電車（東山線）至城下',
+              duration: 'JR 17 分 ＋ 路面電車 5 分',
+              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回神戶整理行李。',
               warning: '',
-              dialogue: { emoji: '👩', speaker: '媽媽', text: '最後一晚把神戶布丁、藥妝跟伴手禮一次買齊裝箱！' },
-              navQuery: 'Kobe Sannomiya Station',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '搭噹噹響的路面電車看黑黑的岡山城，回程在車上吃新幹線便當！' },
+              navQuery: 'Okayama Castle',
               sideQuests: [
-                { id: 'd6-q2-s1', text: '神戶阪急 / 大丸採買神戶布丁伴手禮' },
-                { id: 'd6-q2-s2', text: '藥妝店最後補貨＆辦理免稅' },
-                { id: 'd6-q2-s3', text: '回飯店打包行李與確認隔天早餐' }
+                { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車' },
+                { id: 'd6-q2-s2', text: '參觀岡山城' },
+                { id: 'd6-q2-s3', text: '晚：新幹線便當 & 買星巴克岡山城市杯' },
+                { id: 'd6-q2-s4', text: '回到神戶飯店整理行李' }
               ]
             }
           ]
@@ -915,66 +971,66 @@
         {
           day: 7,
           date: '12/19 (六)',
-          shortTitle: '神戶機場返家',
-          area: '退房・神戶機場免稅店・展望台返台',
+          shortTitle: '神戶機場',
+          area: '計程車往機場・09:00 報到退稅・11:30 搭機',
           quests: [
             {
               id: 'd7-q1',
-              title: '飯店退房 ➔ 前往神戶機場',
-              time: '上午移動',
+              title: '飯店早餐 ➔ 計程車往機場＆09:00 提早報到退稅',
+              time: '09:00 提早報到＋退稅',
               coords: [34.6937, 135.1955],
               svgPos: [510, 225],
               lineColor: '#009999',
-              lineName: 'Port Liner 捷運（或計程車直達）',
-              fromCode: 'P01',
-              fromJp: '三宮',
-              fromKana: 'さんのみや',
-              toCode: 'P09',
+              lineName: '計程車直達（請飯店代叫）',
+              fromCode: 'TAXI',
+              fromJp: 'Daiwa 飯店',
+              fromKana: 'ほてる',
+              toCode: 'UKB',
               toJp: '神戸空港',
               toKana: 'こうべくうこう',
-              direction: '往神戶機場（神戸空港行き）',
-              duration: '捷運 18 分 (¥340) / 計程車 20 分',
-              exitInfo: '建議起飛前 2.5 小時出發；若行李較多可直接請飯店叫計程車直達航廈門口。',
-              warning: '',
-              dialogue: { emoji: '👨', speaker: '爸爸', text: '檢查護照跟隨身物品，出發去神戶機場準備回家囉！' },
+              direction: '請飯店櫃檯叫計程車直達神戶機場',
+              duration: '車程約 20 分鐘',
+              exitInfo: '享用飯店早餐後請飯店叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
+              warning: '🚕 提醒：請飯店叫計程車直達最省力，並務必於 09:00 提早報到＋預留退稅時間！',
+              dialogue: { emoji: '👨', speaker: '爸爸', text: '行李裝滿滿，請飯店叫計程車直達機場，提早報到辦退稅最安心！' },
               navQuery: 'Kobe Airport',
               sideQuests: [
-                { id: 'd7-q1-s1', text: '享用飯店早餐＆退房確認無遺漏物品' },
-                { id: 'd7-q1-s2', text: '順利抵達神戶機場辦理報到托運' },
-                { id: 'd7-q1-s3', text: '確認退稅單據與行李重量' }
+                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品' },
+                { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場' },
+                { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間' }
               ]
             },
             {
               id: 'd7-q2',
-              title: '神戶機場逛免稅店＆展望台看飛機',
-              time: '報到 / 搭機返台',
+              title: '逛免稅商店・二航展望台看飛機・11:30 搭機',
+              time: '11:30 搭機返台',
               coords: [34.6328, 135.2239],
               svgPos: [620, 420],
               lineColor: '#d97706',
               lineName: '神戶機場航廈',
-              fromCode: 'P09',
-              fromJp: '神戸空港駅',
+              fromCode: 'UKB',
+              fromJp: '神戶機場',
               fromKana: 'こうべくうこう',
               toCode: 'FLIGHT',
-              toJp: '登機門 ➔ 溫暖的家',
+              toJp: '11:30 搭機返家',
               toKana: 'たいわんへ',
-              direction: '出境審查 ➔ 免稅店 ➔ 登機門',
-              duration: '預留 1 小時悠閒逛街',
-              exitInfo: '逛完免稅店買神戶限定甜點，還可到屋頂展望台近距離看飛機起降！',
-              warning: '✈️ 貼心提醒：平安快樂返台，7 日神戶・岡山親子大冒險圓滿通關！',
-              dialogue: { emoji: '👧', speaker: '小女孩', text: '去展望台看大飛機，下次還要跟爸比媽咪再來玩！' },
+              direction: '免稅商店 ➔ 二航展望台 ➔ 登機門',
+              duration: '11:30 起飛',
+              exitInfo: '最後逛免稅商店採買神戶伴手禮，帶小朋友到二航展望台看飛機起降，準時 11:30 搭機！',
+              warning: '✈️ 祝一家三口旅途愉快、平安返台，7 日神戶・岡山大冒險圓滿通關！',
+              dialogue: { emoji: '👧', speaker: '小女孩', text: '去二航展望台看大飛機，下次還要跟爸比媽咪再來日本玩！' },
               navQuery: 'Kobe Airport Observation Deck',
               sideQuests: [
-                { id: 'd7-q2-s1', text: '免稅商店買神戶限定甜點禮盒' },
-                { id: 'd7-q2-s2', text: '展望台看大飛機起降拍照' },
-                { id: 'd7-q2-s3', text: '平安搭機返回溫暖的家' }
+                { id: 'd7-q2-s1', text: '逛免稅商店買伴手禮' },
+                { id: 'd7-q2-s2', text: '二航展望台看飛機拍照' },
+                { id: 'd7-q2-s3', text: '11:30 搭機平安返回溫暖的家' }
               ]
             }
           ]
         }
       ];
 
-      // ================= 2. 3 種完全免 API Key 底圖設定（嚴格不含 CartoDB） =================
+      // ================= 2. 3 種完全免 API Key 底圖設定 =================
       const BASEMAPS = [
         {
           id: 'esri',
@@ -1008,7 +1064,7 @@
       ];
 
       // ================= 3. 應用程式狀態 =================
-      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v3';
+      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v4';
       let state = {
         dayIdx: 0,
         questIdx: 0,
@@ -1152,13 +1208,16 @@
         }
       }
 
-      // ================= 6. 任務面板三態切換（一般分割 / 全螢幕 / 收合） =================
+      // ================= 6. 任務面板三態切換（一般分割 / 任務列全螢幕 / 收合） =================
       function applyPanelMode(mode) {
         state.panelMode = mode;
         const panel = document.getElementById('hud-panel');
         const fsTopbar = document.getElementById('fullscreen-topbar');
         const fsBtn = document.getElementById('fullscreen-toggle-btn');
         const drawerBtn = document.getElementById('drawer-toggle-btn');
+
+        const baseBtnCls = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap';
+        const activeBtnCls = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300 hover:bg-sky-200 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap';
 
         panel.classList.remove('hud-fullscreen', 'h-[54%]', 'h-[60px]');
 
@@ -1167,22 +1226,22 @@
           fsTopbar.classList.remove('hidden');
           fsTopbar.classList.add('flex');
           fsBtn.textContent = '🗺️ 回地圖';
-          fsBtn.className = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap';
+          fsBtn.className = activeBtnCls;
           drawerBtn.classList.add('hidden');
         } else if (mode === 'collapsed') {
           panel.classList.add('h-[60px]');
           fsTopbar.classList.add('hidden');
           fsTopbar.classList.remove('flex');
-          fsBtn.textContent = '⛶ 全螢幕';
-          fsBtn.className = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap';
+          fsBtn.textContent = '⛶ 任務列';
+          fsBtn.className = baseBtnCls;
           drawerBtn.classList.remove('hidden');
           drawerBtn.textContent = '▲ 展開';
         } else {
           panel.classList.add('h-[54%]');
           fsTopbar.classList.add('hidden');
           fsTopbar.classList.remove('flex');
-          fsBtn.textContent = '⛶ 全螢幕';
-          fsBtn.className = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap';
+          fsBtn.textContent = '⛶ 任務列';
+          fsBtn.className = baseBtnCls;
           drawerBtn.classList.remove('hidden');
           drawerBtn.textContent = '▼ 收合';
         }
@@ -1446,7 +1505,7 @@
         html += '<rect x="545" y="320" width="110" height="62" rx="22" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>';
         html += '<rect x="570" y="400" width="100" height="44" rx="18" fill="#ffedd5" stroke="#f97316" stroke-width="2.5"/>';
         html += '<text x="150" y="95" font-size="18" font-weight="900" fill="#92400e" opacity="0.6">岡山・倉敷</text>';
-        html += '<text x="480" y="88" font-size="18" font-weight="900" fill="#92400e" opacity="0.6">姬路・神戶</text>';
+        html += '<text x="480" y="88" font-size="18" font-weight="900" fill="#92400e" opacity="0.6">神戶・明石</text>';
         html += '<text x="320" y="480" font-size="19" font-weight="900" fill="#0369a1" opacity="0.45">瀨戶內海・神戶港</text>';
 
         if (dayData.quests.length > 1) {
@@ -1489,7 +1548,7 @@
         svg.innerHTML = html;
       }
 
-      // ================= 8. HUD 任務面板渲染（全字體放大 2 級距） =================
+      // ================= 8. HUD 任務面板渲染 =================
       function getDistanceBadgeText(q) {
         if (state.locMode === 'gps') {
           if (state.gpsCoords) {
@@ -1546,7 +1605,6 @@
           return;
         }
 
-        // 支線清單（文字 16px、勾選框 24px×24px）
         const sidesHtml = q.sideQuests.map(sq => {
           const checked = !!state.completedSides[sq.id];
           return (
@@ -1575,13 +1633,11 @@
             '</span>' +
           '</div>' +
 
-          // 任務主標題 20px–22px、副標 14px–15px
           '<div>' +
             '<h2 class="text-[20px] sm:text-[22px] font-black text-slate-900 leading-snug">' + q.title + '</h2>' +
             '<p class="text-[15px] font-bold text-slate-500 mt-1">Day ' + dayData.day + ' ' + dayData.date + '｜' + q.time + '</p>' +
           '</div>' +
 
-          // 交通卡片（站名 17px–18px、車程/月台提示 14px–15px）
           '<div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
               '<span class="px-2.5 py-1 rounded-lg text-[14px] font-black text-white" style="background:' + q.lineColor + ';">' + q.lineName + '</span>' +
@@ -1600,13 +1656,12 @@
                 '<div class="text-[13px] text-slate-500 truncate mt-0.5">' + q.toKana + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="text-[15px] font-extrabold text-slate-800">▶ 月台方向：' + q.direction + '</div>' +
+            '<div class="text-[15px] font-extrabold text-slate-800">▶ 月台／動線：' + q.direction + '</div>' +
             '<div class="text-[14px] font-medium text-slate-600 leading-relaxed">🚪 ' + q.exitInfo + '</div>' +
           '</div>' +
 
           warningHtml +
 
-          // 底部主要按鈕（16px）
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
             '<a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-[16px] font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition">' +
               '🧭 Google Maps 導航' +
@@ -1617,7 +1672,6 @@
             '</button>' +
           '</div>' +
 
-          // 支線探索與必吃清單
           '<div class="space-y-2.5 pt-1">' +
             '<div class="text-[15px] font-black text-slate-700">✨ 支線探索與必吃清單（勾選 +20 EXP）</div>' +
             '<div class="space-y-2.5">' + sidesHtml + '</div>' +
@@ -1794,7 +1848,6 @@
           }
         });
 
-        // 頂部與全螢幕的 D1~D7 快速切換
         ['day-pills', 'fullscreen-day-pills'].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -1820,7 +1873,6 @@
           renderHud();
         });
 
-        // 全螢幕切換與返回地圖按鈕
         document.getElementById('fullscreen-toggle-btn').addEventListener('click', () => {
           applyPanelMode(state.panelMode === 'fullscreen' ? 'normal' : 'fullscreen');
         });
@@ -1828,7 +1880,6 @@
           applyPanelMode('normal');
         });
 
-        // 手機版抽屜收合 / 展開
         document.getElementById('drawer-toggle-btn').addEventListener('click', () => {
           applyPanelMode(state.panelMode === 'collapsed' ? 'normal' : 'collapsed');
         });
