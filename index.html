@@ -14,7 +14,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet CSS & JS -->
+  <!-- Leaflet 1.9.4 CSS & JS -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
@@ -24,112 +24,110 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;800;900&display=swap" rel="stylesheet" />
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100%;
       overflow: hidden;
       background-color: #dbeafe;
       font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: #1e293b;
     }
 
-    /* 隱藏捲軸但保留橫向滑動 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Leaflet 地圖容器 */
-    #leaflet-map {
+    /* 地圖外層與雙引擎容器 */
+    #map-wrapper {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 220px;
       width: 100%;
       height: 100%;
       background-color: #dbeafe;
+      overflow: hidden;
+    }
+    #leaflet-map {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      background-color: #dbeafe;
       z-index: 10;
     }
+    #svg-map-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      background-color: #fef9e7;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* 手機版隱藏 Leaflet +/- 縮放按鈕 */
+    @media (max-width: 767px) {
+      .leaflet-control-zoom { display: none !important; }
+    }
     .leaflet-control-attribution {
-      font-size: 10px !important;
-      background: rgba(255, 255, 255, 0.85) !important;
+      font-size: 9px !important;
+      background: rgba(255,255,255,0.82) !important;
     }
 
     /* 任務節點圖釘 */
     .quest-pin {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 15px;
-      color: #ffffff;
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: #ffffff;
       border: 3px solid #ffffff;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.32);
-      transition: transform 0.2s ease;
-      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.34);
+      transition: transform 0.2s ease; cursor: pointer;
     }
     .quest-pin.is-active {
       transform: scale(1.18);
-      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35), 0 6px 14px rgba(15, 23, 42, 0.4);
       animation: pinPulse 1.6s ease-in-out infinite;
     }
-    .quest-pin.is-done {
-      background-color: #10b981 !important;
-    }
-
-    /* 常駐飯店小房子圖示 */
-    .hotel-pin-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-    }
-    .hotel-pin-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      border: 2.5px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      line-height: 1;
-      box-shadow: 0 4px 10px rgba(154, 52, 18, 0.42);
-      transition: transform 0.2s ease;
-    }
-    .hotel-pin-wrap:hover .hotel-pin-badge {
-      transform: scale(1.12);
-    }
-    .hotel-pin-label {
-      margin-top: 2px;
-      padding: 1px 6px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #9a3412;
-      border: 1.5px solid #fdba74;
-      font-size: 11px;
-      font-weight: 900;
-      line-height: 1.25;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-    }
+    .quest-pin.is-done { background-color: #10b981 !important; }
 
     @keyframes pinPulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 6px 14px rgba(15, 23, 42, 0.38); }
-      50% { box-shadow: 0 0 0 11px rgba(245, 158, 11, 0.1), 0 6px 14px rgba(15, 23, 42, 0.38); }
+      0%, 100% { box-shadow: 0 0 0 4px rgba(245,158,11,0.45), 0 6px 14px rgba(15,23,42,0.38); }
+      50% { box-shadow: 0 0 0 11px rgba(245,158,11,0.1), 0 6px 14px rgba(15,23,42,0.38); }
     }
 
-    /* 一家三口角色動畫與柔光陣（嚴格 pointer-events: none 避免阻擋點擊） */
+    /* 流動虛線動畫 */
+    @keyframes dashFlow { to { stroke-dashoffset: -36; } }
+    .flowing-route { animation: dashFlow 1.4s linear infinite; }
+
+    /* 常駐飯店小房子 */
+    .hotel-pin-wrap { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .hotel-pin-badge {
+      width: 34px; height: 34px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border: 2.5px solid #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1;
+      box-shadow: 0 4px 10px rgba(154,52,18,0.42);
+      transition: transform 0.2s ease;
+    }
+    .hotel-pin-wrap:hover .hotel-pin-badge { transform: scale(1.12); }
+    .hotel-pin-label {
+      margin-top: 2px; padding: 1px 6px; border-radius: 9999px;
+      background: rgba(255,255,255,0.96); color: #9a3412;
+      border: 1.5px solid #fdba74; font-size: 11px; font-weight: 900;
+      white-space: nowrap; box-shadow: 0 2px 5px rgba(15,23,42,0.18);
+    }
+
+    /* 支線迷你星號 */
+    .side-star-pin {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #fef3c7; border: 2px solid #f59e0b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.24);
+      cursor: pointer;
+    }
+    .side-star-pin.is-done { background: #d1fae5; border-color: #10b981; }
+
+    /* 一家三口角色動畫與柔光陣 */
     @keyframes chibiBounce {
       0%, 100% { transform: translateY(0px) scale(1, 1); }
       50% { transform: translateY(-5px) scale(0.98, 1.03); }
@@ -144,19 +142,17 @@
       80% { opacity: 0.9; }
       100% { transform: translateY(-16px) scale(1.1); opacity: 0; }
     }
-
     .family-marker-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      pointer-events: none;
     }
     .family-svg-box {
       position: relative;
       animation: chibiBounce 1.15s ease-in-out infinite;
       filter: drop-shadow(0 0 2.2px #ffffff) drop-shadow(0 0 1.6px #ffffff) drop-shadow(0 5px 8px rgba(74, 50, 40, 0.28));
-      pointer-events: none;
+      cursor: pointer;
     }
     .family-sparkles {
       position: absolute;
@@ -176,117 +172,95 @@
     }
     .sparkle-item.s1 { left: 8px; top: 4px; animation-delay: 0s; }
     .sparkle-item.s2 { right: 8px; top: 2px; animation-delay: 1.1s; }
-
     .family-aura {
-      width: 78px;
-      height: 18px;
-      background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.92) 0%, rgba(245, 158, 11, 0.36) 55%, rgba(251, 191, 36, 0) 78%);
-      border: 1.5px solid rgba(255, 251, 235, 0.92);
-      border-radius: 50%;
-      margin-top: -8px;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.58);
+      width: 78px; height: 18px; margin-top: -8px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(251,191,36,0.92) 0%, rgba(245,158,11,0.36) 55%, rgba(251,191,36,0) 78%);
+      border: 1.5px solid rgba(255,251,235,0.92);
+      box-shadow: 0 0 14px rgba(245,158,11,0.58);
       animation: auraPulse 2s ease-in-out infinite;
       pointer-events: none;
     }
-
-    /* 對話泡泡：放大至 14px–15px、自動換行絕不截斷 */
     .family-speech-bubble {
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.98);
-      color: #3f2a21;
-      border: 2px solid #f59e0b;
-      border-radius: 16px;
-      padding: 8px 13px;
-      font-size: 14px;
-      line-height: 1.45;
-      font-weight: 800;
-      width: max-content;
-      max-width: 260px;
-      white-space: normal;
-      word-break: break-word;
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(74, 50, 40, 0.2);
-      pointer-events: none;
+      position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.98); color: #3f2a21;
+      border: 2px solid #f59e0b; border-radius: 16px;
+      padding: 7px 12px; font-size: 13.5px; line-height: 1.45; font-weight: 800;
+      width: max-content; max-width: 250px; white-space: normal; word-break: break-word; text-align: center;
+      box-shadow: 0 6px 18px rgba(74,50,40,0.22); cursor: pointer;
     }
     .family-speech-bubble::after {
-      content: '';
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 7px 7px 0 7px;
-      border-style: solid;
+      content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border-width: 7px 7px 0 7px; border-style: solid;
       border-color: #f59e0b transparent transparent transparent;
     }
+    .family-speech-mini {
+      position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #ffffff; color: #b45309; border: 2px solid #f59e0b;
+      border-radius: 9999px; padding: 2px 9px; font-size: 13px; font-weight: 900;
+      box-shadow: 0 3px 8px rgba(74,50,40,0.2); cursor: pointer; white-space: nowrap;
+    }
 
-    /* GPS 使用者脈衝藍點 */
+    /* GPS 脈衝藍點 */
     @keyframes gpsPulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.42); }
-      50% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0.12); }
+      0%, 100% { box-shadow: 0 0 0 4px rgba(37,99,235,0.42); }
+      50% { box-shadow: 0 0 0 14px rgba(37,99,235,0.12); }
     }
     .gps-dot {
-      width: 18px;
-      height: 18px;
-      background: #2563eb;
-      border: 3px solid #ffffff;
-      border-radius: 50%;
-      animation: gpsPulse 1.6s ease-in-out infinite;
-      pointer-events: none;
+      width: 18px; height: 18px; background: #2563eb; border: 3px solid #ffffff;
+      border-radius: 50%; animation: gpsPulse 1.6s ease-in-out infinite; pointer-events: none;
     }
 
-    /* 飄浮提示 */
+    /* Toast & Confetti & LV Bounce */
     @keyframes toastPop {
       0% { opacity: 0; transform: translate(-50%, 10px) scale(0.92); }
-      14% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
       85% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
       100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
     }
     .exp-toast {
-      position: fixed;
-      top: 120px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 950;
-      pointer-events: none;
-      animation: toastPop 2.8s ease forwards;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; top: 112px; left: 50%; transform: translateX(-50%);
+      z-index: 980; pointer-events: none; animation: toastPop 2.6s ease forwards;
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    @keyframes lvPop {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.25); box-shadow: 0 0 0 8px rgba(251,191,36,0.45); }
+    }
+    .lv-bounce { animation: lvPop 0.65s ease; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(520deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed; top: 0; width: 9px; height: 9px; border-radius: 2px;
+      z-index: 990; pointer-events: none; animation: confettiFall 1.5s ease-out forwards;
     }
 
-    /* iPhone 底部安全區加大留白（至少 44px + safe-area） */
-    .safe-bottom-pad {
-      padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* 任務面板全螢幕閱讀模式 */
+    .safe-bottom-pad { padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
     .hud-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100dvh !important;
-      max-width: none !important;
-      z-index: 800 !important;
-      border: none !important;
+      position: fixed !important; inset: 0 !important;
+      width: 100% !important; height: 100dvh !important; max-width: none !important;
+      z-index: 800 !important; border: none !important;
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    /* 離線 SVG 遊戲地圖節點 */
-    .svg-node-group {
-      cursor: pointer;
-    }
-    .svg-node-group:hover .svg-node-circle {
-      filter: brightness(1.08);
-    }
+    .svg-node-group { cursor: pointer; }
+    .svg-node-group:hover .svg-node-circle { filter: brightness(1.08); }
+
+    /* 夜間護眼模式（預設關閉，可於工具箱切換） */
+    html.dark-mode, html.dark-mode body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark-mode #main-header,
+    html.dark-mode #hud-panel,
+    html.dark-mode #hud-scroll-body,
+    html.dark-mode .dm-surface { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+    html.dark-mode .dm-sub { background-color: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    html.dark-mode #svg-map-wrap { background-color: #0f172a !important; }
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-full overflow-hidden select-none">
 
-  <!-- ================= 超可愛 2 頭身日系貼紙風一家三口 SVG 模板 ================= -->
+  <!-- ================= 原版超可愛 2 頭身日系貼紙風一家三口 SVG 模板 ================= -->
   <template id="family-svg-template">
     <svg width="90" height="76" viewBox="0 0 148 124" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -308,8 +282,7 @@
           <stop offset="100%" stop-color="#9A6248"/>
         </linearGradient>
       </defs>
-
-      <!-- 左側：爸爸 -->
+      <!-- 爸爸 -->
       <ellipse cx="24" cy="112" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="40" cy="112" rx="6" ry="4" fill="#5C3A21" stroke="#4A2E20" stroke-width="2.4"/>
       <path d="M15 74C15 66 49 66 49 74L51 105C51 108.5 48 111 44 111H20C16 111 13 108.5 13 105L15 74Z" fill="url(#dadCoatGrad)" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
@@ -335,8 +308,7 @@
       <ellipse cx="19" cy="52" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.78"/>
       <ellipse cx="45" cy="52" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.78"/>
       <path d="M28 53.5Q32 57.2 36 53.5" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
-
-      <!-- 右側：媽媽 -->
+      <!-- 媽媽 -->
       <ellipse cx="108" cy="112" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="124" cy="112" rx="5.8" ry="3.8" fill="#6B2D38" stroke="#4A2E20" stroke-width="2.4"/>
       <path d="M93 46C93 20 139 20 139 46V67C139 74 133 77 127 74H105C99 77 93 74 93 67V46Z" fill="#8B5A3C" stroke="#4A2E20" stroke-width="2.6" stroke-linejoin="round"/>
@@ -364,8 +336,7 @@
       <ellipse cx="103.5" cy="53.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.82"/>
       <ellipse cx="128.5" cy="53.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.82"/>
       <path d="M112.2 54.8Q116 58.2 119.8 54.8" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round"/>
-
-      <!-- 正中央主角：小女孩 -->
+      <!-- 小女孩 -->
       <ellipse cx="66.5" cy="113" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
       <ellipse cx="81.5" cy="113" rx="5.5" ry="3.8" fill="#FEF3C7" stroke="#4A2E20" stroke-width="2.4"/>
       <circle cx="56" cy="88" r="4.6" fill="#FFEBD8" stroke="#4A2E20" stroke-width="2.2"/>
@@ -396,19 +367,19 @@
     </svg>
   </template>
 
-  <!-- ================= 1. 頂部 2 列 RPG 狀態列 ================= -->
+  <!-- ================= 1. 頂部精簡 2 列 RPG 狀態列 ================= -->
   <header id="main-header" class="shrink-0 z-[500] bg-white/95 backdrop-blur-md border-b border-sky-200 shadow-sm pt-[env(safe-area-inset-top,0px)]">
     <div class="px-2.5 sm:px-3 py-2 flex flex-col gap-2">
-      <!-- Row 1: LV + 迷你一家三口頭像 + EXP 條 + 右側按鈕群 -->
-      <div class="flex items-center justify-between gap-1.5 sm:gap-2">
+      <!-- Row 1: LV + 頭像 + EXP + 底圖切換 + 模擬/GPS -->
+      <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-          <div id="lv-badge" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-black text-[13px] shadow-sm shrink-0 border border-amber-200">
+          <button id="lv-badge" type="button" title="查看 7 日通關結算卡" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-black text-[13px] shadow-sm shrink-0 border border-amber-200 cursor-pointer active:scale-95 transition">
             LV.1
-          </div>
+          </button>
           <div id="header-family-avatar" class="w-10 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center overflow-hidden shrink-0"></div>
-          <div class="min-w-0 flex-1 max-w-[92px] sm:max-w-[165px]">
+          <div class="min-w-0 flex-1 max-w-[110px] sm:max-w-[175px]">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[12px] font-extrabold text-slate-700 truncate">EXP</span>
+              <span class="text-[12px] font-extrabold text-slate-600 truncate">EXP</span>
               <span id="exp-text" class="text-[12px] font-black text-amber-600 tabular-nums shrink-0">0%</span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300 mt-0.5">
@@ -417,37 +388,27 @@
           </div>
         </div>
 
-        <!-- 右側控制按鈕 -->
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="engine-toggle-btn" type="button" class="px-2 py-1.5 rounded-lg text-[12px] sm:text-[13px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition active:scale-95 whitespace-nowrap cursor-pointer">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="engine-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[12px] sm:text-[13px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition active:scale-95 whitespace-nowrap cursor-pointer">
             🗺️ 街道
           </button>
           <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-300">
-            <button id="mode-sim-btn" type="button" class="px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer" title="模擬漫遊模式">
-              🎮 模擬
-            </button>
-            <button id="mode-gps-btn" type="button" class="px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer" title="真實 GPS 定位">
-              📍 GPS
-            </button>
+            <button id="mode-sim-btn" type="button" class="px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer">🎮 模擬</button>
+            <button id="mode-gps-btn" type="button" class="px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 cursor-pointer">📍 GPS</button>
           </div>
-          <button id="open-reset-btn" type="button" class="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-black bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 border border-slate-300 transition active:scale-95 cursor-pointer" title="重置進度">
-            ↺
-          </button>
         </div>
       </div>
 
-      <!-- Row 2: 橫向捲動 Day 1 – Day 7 膠囊分頁 -->
-      <div id="day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-        <!-- JS 動態生成 -->
-      </div>
+      <!-- Row 2: D1–D7 膠囊分頁 -->
+      <div id="day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
     </div>
   </header>
 
-  <!-- ================= 2. 主區域：地圖 + 任務 HUD 抽屜 ================= -->
+  <!-- ================= 2. 主區域：雙引擎地圖 + 任務面板 ================= -->
   <div class="flex-1 flex flex-col md:flex-row min-h-0 relative overflow-hidden">
 
-    <!-- 左側 / 上方：雙引擎地圖區 -->
-    <div id="map-wrapper" class="relative flex-1 min-h-0 bg-[#dbeafe]">
+    <!-- 地圖區 -->
+    <div id="map-wrapper">
       <!-- Engine A: Leaflet 免金鑰真實地圖 -->
       <div id="leaflet-map"></div>
 
@@ -456,77 +417,124 @@
         <svg id="svg-game-map" class="w-full h-full" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
-      <!-- 左上角地圖模式標籤 -->
-      <div id="engine-badge" class="pointer-events-none absolute top-3 left-3 z-[200] bg-white/95 text-slate-700 border border-sky-200 px-3 py-1 rounded-lg text-[12px] font-extrabold shadow-xs">
-        🗺️ 街道地圖 (Esri)
-      </div>
-
-      <!-- 右上角「本日全覽」縮放按鈕 -->
-      <button id="fit-bounds-btn" type="button" class="absolute top-3 right-3 z-[200] bg-white/95 hover:bg-sky-50 text-slate-800 border border-sky-200 px-3 py-1.5 rounded-lg text-[13px] font-extrabold shadow-xs active:scale-95 transition cursor-pointer">
+      <!-- 右上角：只保留「🎯 本日全覽」 -->
+      <button id="fit-bounds-btn" type="button" class="absolute top-3 right-3 z-[200] bg-white/95 hover:bg-sky-50 text-slate-800 border border-sky-200 px-3 py-1.5 rounded-xl text-[13px] font-extrabold shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap">
         🎯 本日全覽
       </button>
+
+      <!-- 左下角浮動按鈕群：回飯店 / 工具箱 -->
+      <div class="absolute bottom-3 left-3 z-[200] flex items-center gap-2">
+        <button id="open-hotel-btn" type="button" class="bg-white/95 hover:bg-orange-50 text-orange-800 border border-orange-300 px-3 py-1.5 rounded-xl text-[13px] font-extrabold shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap">
+          🏠 回飯店
+        </button>
+        <button id="open-toolbox-btn" type="button" class="bg-white/95 hover:bg-sky-50 text-sky-900 border border-sky-300 px-3 py-1.5 rounded-xl text-[13px] font-extrabold shadow-sm active:scale-95 transition cursor-pointer whitespace-nowrap">
+          🧰 工具箱
+        </button>
+      </div>
     </div>
 
-    <!-- 右側 (桌機) / 下方 (手機)：支援「一般分割 / 任務列展開 / 收合」三態的 RPG 任務面板 -->
+    <!-- 任務 HUD 抽屜面板 -->
     <aside id="hud-panel" class="shrink-0 w-full md:w-[440px] lg:w-[480px] h-[54%] md:h-full bg-white border-t-2 md:border-t-0 md:border-l border-sky-200 flex flex-col z-[500] shadow-[0_-6px_20px_rgba(15,23,42,0.12)] transition-all duration-300">
 
-      <!-- 任務列全螢幕模式專屬頂部返回列 -->
+      <!-- iOS 風格抽屜拖曳拉把（手機版） -->
+      <div id="drawer-handle" class="md:hidden shrink-0 flex items-center justify-center py-2 bg-sky-50 cursor-grab active:cursor-grabbing">
+        <div class="w-11 h-1.5 rounded-full bg-slate-300"></div>
+      </div>
+
+      <!-- 全螢幕任務列頂部返回列 -->
       <div id="fullscreen-topbar" class="hidden shrink-0 bg-gradient-to-r from-sky-50 to-amber-50 border-b border-sky-200 px-3.5 py-2.5 flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <button id="exit-fullscreen-btn" type="button" class="px-3 py-1.5 rounded-xl text-[14px] font-black bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition cursor-pointer shrink-0">
             ← 返回地圖
           </button>
-          <div id="fullscreen-day-title" class="text-[15px] font-black text-slate-800 truncate flex-1 text-right">
-            Day 1 三宮地區
-          </div>
+          <div id="fullscreen-day-title" class="text-[15px] font-black text-slate-800 truncate flex-1 text-right">Day 1 三宮地區</div>
         </div>
-        <!-- 任務列全螢幕模式下的 D1~D7 快速切換列 -->
-        <div id="fullscreen-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- JS 動態生成 -->
-        </div>
+        <div id="fullscreen-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <!-- HUD 頂部控制列（任務詳情 / 本日關卡 / 任務列 / 收合） -->
-      <div class="shrink-0 flex items-center justify-between gap-1.5 px-3 py-2 bg-sky-50 border-b border-sky-200 overflow-x-auto no-scrollbar">
+      <!-- HUD 控制列（任務詳情 / 本日關卡 / 任務列 / 收合） -->
+      <div class="shrink-0 flex items-center justify-between gap-1.5 px-3 pb-2 pt-1 md:pt-2 bg-sky-50 border-b border-sky-200 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="tab-detail-btn" type="button" class="px-3 py-1.5 rounded-lg text-[14px] font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer whitespace-nowrap">
-            🎯 任務詳情
-          </button>
-          <button id="tab-list-btn" type="button" class="px-3 py-1.5 rounded-lg text-[14px] font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer whitespace-nowrap">
-            📋 本日關卡
-          </button>
+          <button id="tab-detail-btn" type="button" class="px-3 py-1.5 rounded-lg text-[14px] font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer whitespace-nowrap">🎯 任務詳情</button>
+          <button id="tab-list-btn" type="button" class="px-3 py-1.5 rounded-lg text-[14px] font-bold transition bg-white text-slate-600 border border-slate-200 cursor-pointer whitespace-nowrap">📋 本日關卡</button>
         </div>
-
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="fullscreen-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">
-            ⛶ 任務列
-          </button>
-          <button id="drawer-toggle-btn" type="button" class="md:hidden px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">
-            ▼ 收合
-          </button>
+          <button id="fullscreen-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">⛶ 任務列</button>
+          <button id="drawer-toggle-btn" type="button" class="md:hidden px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap">▼ 收合</button>
         </div>
       </div>
 
-      <!-- HUD 可捲動內容區 -->
-      <div id="hud-scroll-body" class="flex-1 overflow-y-auto p-4 safe-bottom-pad md:pb-8 space-y-4 bg-white">
-        <!-- JS 動態渲染 -->
-      </div>
+      <!-- 任務可捲動內容區 -->
+      <div id="hud-scroll-body" class="flex-1 overflow-y-auto p-4 safe-bottom-pad md:pb-8 space-y-3.5 bg-white"></div>
     </aside>
   </div>
 
-  <!-- ================= 重置確認彈窗 ================= -->
-  <div id="reset-modal" class="hidden fixed inset-0 z-[950] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 text-center space-y-3.5">
+  <!-- ================= Modal 1: 回飯店 & 司機大字卡 ================= -->
+  <div id="hotel-modal" class="hidden fixed inset-0 z-[920] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="dm-surface bg-white rounded-3xl border border-orange-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-orange-800">🏠 回飯店／司機大字卡</h3>
+        <button id="close-hotel-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black cursor-pointer">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="driver-hotel-tab" type="button" class="flex-1 py-2 rounded-xl text-[14px] font-black bg-orange-500 text-white cursor-pointer">🏨 回 PREMIER 飯店</button>
+        <button id="driver-airport-tab" type="button" class="flex-1 py-2 rounded-xl text-[14px] font-bold bg-slate-100 text-slate-700 cursor-pointer">✈️ 去神戶機場</button>
+      </div>
+      <div id="driver-card-box" class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center space-y-2"></div>
+      <a id="hotel-nav-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-[15px] flex items-center justify-center gap-2">
+        🧭 Google Maps 大眾運輸導航
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= Modal 2: 固定高度＋2x3 網格分頁工具箱（絕不跳動） ================= -->
+  <div id="toolbox-modal" class="hidden fixed inset-0 z-[920] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="dm-surface bg-white rounded-t-3xl sm:rounded-3xl border border-sky-200 shadow-2xl w-full max-w-lg h-[82dvh] max-h-[680px] flex flex-col overflow-hidden">
+      <!-- 固定頂部標題 -->
+      <div class="px-4 py-3 bg-sky-50 border-b border-sky-200 flex items-center justify-between shrink-0">
+        <h3 class="text-[17px] font-black text-slate-900">🧰 親子旅行現場工具箱</h3>
+        <button id="close-toolbox-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-600 font-black cursor-pointer">✕</button>
+      </div>
+      <!-- 固定 2x3 等寬分頁格（絕不左右位移） -->
+      <div id="toolbox-tabs" class="grid grid-cols-3 gap-1.5 p-2.5 bg-slate-50 border-b border-slate-200 shrink-0"></div>
+      <!-- 唯一可捲動的內容區（切換分頁自動歸零至頂部） -->
+      <div id="toolbox-body" class="flex-1 overflow-y-auto p-4 safe-bottom-pad space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ================= Modal 3: 日文全螢幕大字卡 ================= -->
+  <div id="jpcard-modal" class="hidden fixed inset-0 z-[960] bg-slate-900/85 flex items-center justify-center p-5">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl">
+      <div id="jpcard-zh" class="text-[16px] font-extrabold text-sky-700"></div>
+      <div id="jpcard-jp" class="text-[28px] sm:text-[32px] font-black text-slate-900 leading-snug"></div>
+      <div id="jpcard-kana" class="text-[15px] font-bold text-slate-500"></div>
+      <button id="close-jpcard-btn" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black text-[16px] cursor-pointer">關閉大字卡</button>
+    </div>
+  </div>
+
+  <!-- ================= Modal 4: 7 日冒險通關結算卡 ================= -->
+  <div id="cert-modal" class="hidden fixed inset-0 z-[940] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-3xl border-2 border-amber-300 shadow-2xl max-w-sm w-full p-5 text-center space-y-3.5">
+      <div class="flex justify-end">
+        <button id="close-cert-btn" type="button" class="w-8 h-8 rounded-full bg-white/80 border border-slate-200 text-slate-600 font-black cursor-pointer">✕</button>
+      </div>
+      <div id="cert-avatar" class="flex justify-center -mt-3"></div>
+      <div class="text-[12px] font-black tracking-widest text-amber-600 uppercase">KOBE &amp; OKAYAMA 7-DAY QUEST</div>
+      <h3 class="text-[21px] font-black text-slate-900">🏆 一家三口冒險通關證書</h3>
+      <div id="cert-stats" class="grid grid-cols-2 gap-2.5 text-left"></div>
+      <p class="text-[13px] font-bold text-slate-500">截圖即可留念或分享到家庭群組！</p>
+    </div>
+  </div>
+
+  <!-- ================= Modal 5: 重置確認 ================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-[960] bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="dm-surface bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 text-center space-y-3.5">
       <div class="text-4xl">🔄</div>
       <h3 class="text-lg font-black text-slate-900">重置全部冒險進度？</h3>
-      <p class="text-[15px] text-slate-600 leading-relaxed">將會清除所有已通關的主線任務、支線美食勾選紀錄與 EXP 經驗值，回到 Day 1 重新出發。</p>
-      <div class="flex items-center gap-2.5 pt-2">
-        <button id="cancel-reset-btn" type="button" class="flex-1 py-2.5 rounded-xl text-[15px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-          取消
-        </button>
-        <button id="confirm-reset-btn" type="button" class="flex-1 py-2.5 rounded-xl text-[15px] font-extrabold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">
-          確定重置
-        </button>
+      <p class="text-[14px] text-slate-600">將清除已通關主線、支線勾選與 EXP 經驗值，回到 Day 1。</p>
+      <div class="flex gap-2.5 pt-1">
+        <button id="cancel-reset-btn" type="button" class="flex-1 py-2.5 rounded-xl text-[15px] font-extrabold bg-slate-100 text-slate-700 cursor-pointer">取消</button>
+        <button id="confirm-reset-btn" type="button" class="flex-1 py-2.5 rounded-xl text-[15px] font-extrabold bg-rose-600 text-white cursor-pointer">確定重置</button>
       </div>
     </div>
   </div>
@@ -536,551 +544,414 @@
     (function () {
       'use strict';
 
-      // ================= 0. 常駐飯店資訊（地圖上永久顯示小房子圖示） =================
+      // ================= 0. 常駐資料 =================
       const HOTEL_INFO = {
         name: 'Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER',
+        jpName: 'ダイワロイネットホテル神戸三宮PREMIER',
+        jpAddress: '〒650-0021 兵庫県神戸市中央区三宮町1-2-2',
         shortLabel: '飯店',
-        coords: [34.6912, 135.1928], // 神戶市中央區三宮町 1-2-2
+        coords: [34.6912, 135.1928],
         svgPos: [495, 240],
         navQuery: 'Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER'
       };
 
-      // ================= 1. 完整 7 日神戶・岡山・倉敷親子行程資料 (12/13 - 12/19) =================
+      const JP_CARDS = [
+        { zh: '需要兒童餐椅（1位小朋友）', jp: '子ども用の椅子をお願いできますか？', kana: 'こどもようの いすを おねがいできますか？' },
+        { zh: '請問可以辦理免稅嗎？', jp: '免税（Tax-Free）の手続きはできますか？', kana: 'めんぜいの てつづきは できますか？' },
+        { zh: '餐點請不要加辣／不要蔥', jp: '辛くしないでください。ネギ抜きでお願いします。', kana: 'からくしないで ください。ねぎぬきで おねがいします。' },
+        { zh: '請問可以借一點溫熱水嗎？', jp: '少しお湯をいただけますか？', kana: 'すこし おゆを いただけますか？' },
+        { zh: '不好意思，請問可以結帳嗎？', jp: 'すみません、お会計をお願いします。', kana: 'すみません、おかいけいを おねがいします。' },
+        { zh: '請問嬰兒推車可以放這裡嗎？', jp: 'ベビーカーをここに置いてもいいですか？', kana: 'ベビーカーを ここに おいても いいですか？' }
+      ];
+
+      const PACKING_LIST = [
+        { id: 'pk-1', cat: 'daily', text: '護照正本（免稅結帳必帶！）' },
+        { id: 'pk-2', cat: 'daily', text: 'ICOCA / Suica 交通卡＆日幣現金' },
+        { id: 'pk-3', cat: 'daily', text: '行動電源、充電線與摺疊傘（Day 2 有雨）' },
+        { id: 'pk-4', cat: 'daily', text: '小朋友保暖外套、圍巾與保溫水壺' },
+        { id: 'pk-5', cat: 'return', text: '免稅封袋勿拆封，確認放入托運行李或隨身規定' },
+        { id: 'pk-6', cat: 'return', text: '液體超過 100ml 放托運；行動電源務必放隨身行李' },
+        { id: 'pk-7', cat: 'return', text: '確認退稅單據、護照與飯店房卡歸還' }
+      ];
+
+      // ================= 1. 完整 7 日行程資料 (12/13 - 12/19, 2026) =================
       const TRIP_DATA = [
         {
-          day: 1,
-          date: '12/13 (日) 陰',
-          shortTitle: '三宮地區',
-          area: '神戶機場・三宮甜點美食・umie 聖誕市集',
+          day: 1, themeColor: '#f59e0b', date: '12/13 (日) 陰', shortTitle: '三宮地區',
+          area: '神戶機場・三宮甜點・umie 聖誕市集',
+          timeline: ['08:20 登機', '11:45 神戶機場', '下午 三宮甜點巡禮', '傍晚 umie 聖誕市集'],
           quests: [
             {
-              id: 'd1-q1',
-              title: '神戶機場 ➔ Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER',
-              time: '08:20 登機 / 11:45 神戶機場',
-              coords: [34.6328, 135.2239],
-              svgPos: [620, 420],
-              lineColor: '#009999',
-              lineName: 'Port Liner ポートライナー',
-              fromCode: 'P09',
-              fromJp: '神戸空港',
-              fromKana: 'こうべくうこう',
-              toCode: 'P01',
-              toJp: '三宮',
-              toKana: 'さんのみや',
-              direction: '往三宮（三宮行き）',
-              duration: '18 分鐘｜¥340',
-              exitInfo: '航廈 2F 連通道直結；抵達三宮步行約 7 分鐘前往 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 辦理 Check-in 與寄放行李。',
-              warning: '🏠 認明「PREMIER」新館（三宮町 1-2-2，大丸百貨與三宮商店街旁），勿跑到東口舊館！',
+              id: 'd1-q1', title: '神戶機場 ➔ Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER',
+              time: '08:20 登機 / 11:45 神戶機場', coords: [34.6328, 135.2239], svgPos: [620, 420],
+              lineColor: '#009999', lineName: 'Port Liner ポートライナー',
+              fromCode: 'P09', fromJp: '神戸空港', fromKana: 'こうべくうこう',
+              toCode: 'P01', toJp: '三宮', toKana: 'さんのみや',
+              direction: '往三宮（三宮行き）', duration: '18 分鐘｜¥340',
+              exitInfo: '航廈 2F 連通道直結；抵達三宮步行約 7 分鐘前往 PREMIER 飯店 Check-in。',
+              warning: '🏠 認明「PREMIER」新館（三宮町 1-2-2），勿跑到東口舊館！',
+              rainTip: 'Port Liner 全程室內連通道，推車上下電梯方便。',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '耶！11:45 到神戶機場了，先去飯店放行李囉！' },
               navQuery: HOTEL_INFO.navQuery,
               sideQuests: [
-                { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場', mapQuery: 'Kobe Airport' },
-                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER Check-in', mapQuery: HOTEL_INFO.navQuery }
+                { id: 'd1-q1-s1', text: '08:20 登機出發，11:45 抵達神戶機場', mapQuery: 'Kobe Airport', coords: [34.6328, 135.2239] },
+                { id: 'd1-q1-s2', text: '搭 Port Liner 進三宮，PREMIER 飯店 Check-in', mapQuery: HOTEL_INFO.navQuery, coords: [34.6912, 135.1928] }
               ]
             },
             {
-              id: 'd1-q2',
-              title: '三宮・大丸周邊甜點＆美食巡禮',
-              time: '午餐～下午（結束後回飯店）',
-              coords: [34.6897, 135.1901],
-              svgPos: [505, 220],
-              lineColor: '#e11d48',
-              lineName: '三宮・元町步行散策',
-              fromCode: '步行',
-              fromJp: 'Daiwa Roynet PREMIER',
-              fromKana: 'だいわるいねっと',
-              toCode: '步行',
-              toJp: '三宮・大丸神戶店',
-              toKana: 'さんのみや・だいまる',
-              direction: '飯店下樓即三宮中心街 ➔ 元町大丸周邊',
-              duration: '步行約 3–8 分鐘',
-              exitInfo: '依序收集三宮與大丸神戶店周邊必吃甜點、麵包與伴手禮，逛完先回飯店放戰利品。',
-              warning: '💡 提醒：Bakery RIKI 為週二、週三公休（週日正常營業）。',
+              id: 'd1-q2', title: '三宮・大丸周邊甜點＆美食巡禮',
+              time: '午餐～下午（結束後回飯店）', coords: [34.6897, 135.1901], svgPos: [505, 220],
+              lineColor: '#e11d48', lineName: '三宮・元町步行散策',
+              fromCode: '步行', fromJp: 'PREMIER 飯店', fromKana: 'ほてる',
+              toCode: '步行', toJp: '三宮・大丸神戶店', toKana: 'さんのみや・だいまる',
+              direction: '飯店下樓即三宮中心街 ➔ 大丸周邊', duration: '步行約 3–8 分鐘',
+              exitInfo: '依序收集甜點、麵包與茅乃舍，逛完先回飯店放戰利品。',
+              warning: '💡 Bakery RIKI 為週二、週三公休（週日正常營業）。',
+              rainTip: '三宮中心街有全天候遮雨棚，推車好走。',
               dialogue: { emoji: '👩', speaker: '媽媽', text: 'Harbs 千層蛋糕、Tooth tooth 跟茅乃舍一次收集！' },
               navQuery: 'Daimaru Kobe',
               sideQuests: [
-                { id: 'd1-q2-s1', text: '午：① Harbs 千層蛋糕', mapQuery: 'HARBS Kobe' },
-                { id: 'd1-q2-s2', text: '② Tooth tooth 甜點', mapQuery: 'PATISSERIE TOOTH TOOTH Main Store Kobe' },
-                { id: 'd1-q2-s3', text: '③ Bakery RIKI（週二三休）', mapQuery: 'Bakery RIKI Kobe' },
-                { id: 'd1-q2-s4', text: '④ 紗布蛋糕（cafe & bar anthem）', mapQuery: 'cafe & bar anthem Kobe' },
-                { id: 'd1-q2-s5', text: '⑤ 本神戶肉森谷商店', mapQuery: '本神戸肉森谷商店 元町本店' },
-                { id: 'd1-q2-s6', text: '⑥ 茅乃舍大丸神戶店 ➔ 先回飯店休息', mapQuery: '茅乃舎 大丸神戸店' }
+                { id: 'd1-q2-s1', text: '午：① Harbs 千層蛋糕', mapQuery: 'HARBS Kobe', coords: [34.6905, 135.1922] },
+                { id: 'd1-q2-s2', text: '② Tooth tooth 甜點', mapQuery: 'PATISSERIE TOOTH TOOTH Main Store Kobe', coords: [34.6910, 135.1912] },
+                { id: 'd1-q2-s3', text: '③ Bakery RIKI（週二三休）', mapQuery: 'Bakery RIKI Kobe', coords: [34.6881, 135.1886] },
+                { id: 'd1-q2-s4', text: '④ 紗布蛋糕（cafe & bar anthem）', mapQuery: 'cafe & bar anthem Kobe', coords: [34.6865, 135.1869] },
+                { id: 'd1-q2-s5', text: '⑤ 本神戶肉森谷商店', mapQuery: '本神戸肉森谷商店 元町本店', coords: [34.6894, 135.1880] },
+                { id: 'd1-q2-s6', text: '⑥ 茅乃舍大丸神戶店 ➔ 回飯店', mapQuery: '茅乃舎 大丸神戸店', coords: [34.6889, 135.1900] }
               ]
             },
             {
-              id: 'd1-q3',
-              title: 'umie 聖誕市集・神座拉麵＆逛街',
-              time: '傍晚～晚間',
-              coords: [34.6798, 135.1835],
-              svgPos: [420, 310],
-              lineColor: '#00a0e9',
-              lineName: 'City Loop 循環巴士（CL14 ⇄ CL1）',
-              fromCode: 'CL14',
-              fromJp: '三宮站周邊 (CL14)',
-              fromKana: 'さんのみや',
-              toCode: 'CL1',
-              toJp: 'ハーバーランド (CL1)',
-              toKana: 'はーばーらんど',
-              direction: '去程 CL14 搭到 CL1／回程 CL1 搭到 CL14',
-              duration: '巴士約 15–20 分鐘',
-              exitInfo: '逛 umie 聖誕市集與吃神座拉麵，順逛 UQ、Muji、Aeon 超市，再搭 CL1 回 CL14。',
-              warning: '',
+              id: 'd1-q3', title: 'umie 聖誕市集・神座拉麵＆逛街',
+              time: '傍晚～晚間', coords: [34.6798, 135.1835], svgPos: [420, 310],
+              lineColor: '#00a0e9', lineName: 'City Loop 巴士（CL14 ⇄ CL1）',
+              fromCode: 'CL14', fromJp: '三宮站周邊 (CL14)', fromKana: 'さんのみや',
+              toCode: 'CL1', toJp: 'ハーバーランド (CL1)', toKana: 'はーばーらんど',
+              direction: '去程 CL14➔CL1／回程 CL1➔CL14', duration: '巴士約 15–20 分鐘',
+              exitInfo: '逛 umie 聖誕市集吃神座拉麵，順逛 UQ、Muji、Aeon，再搭 CL1 回 CL14 逛扭蛋文具。',
+              warning: '', rainTip: 'umie 全室內商場，有寬敞哺乳室與兒童推車租借。',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '逛完 umie 聖誕市集吃神座拉麵，再去逛 Aeon 跟扭蛋！' },
               navQuery: 'Kobe Harborland umie',
               sideQuests: [
-                { id: 'd1-q3-s1', text: 'CL14 搭到 CL1 ➔ 逛 umie 聖誕市集', mapQuery: 'Kobe Harborland umie' },
-                { id: 'd1-q3-s2', text: '晚：Umie 神座拉麵', mapQuery: 'どうとんぼり神座 神戸ハーバーランドumie店' },
-                { id: 'd1-q3-s3', text: '① UQ 神戶三宮', mapQuery: 'UNIQLO Kobe Sannomiya' },
-                { id: 'd1-q3-s4', text: '② Muji 無印良品', mapQuery: 'MUJI Kobe BAL' },
-                { id: 'd1-q3-s5', text: '③ Umie Aeon 超市', mapQuery: 'AEON STYLE umie Kobe' },
-                { id: 'd1-q3-s6', text: 'CL1 搭回 CL14 ➔ 扭蛋、鉤織書、文具', mapQuery: 'Sannomiya Center Gai Kobe' }
+                { id: 'd1-q3-s1', text: 'CL14 搭到 CL1 ➔ 逛 umie 聖誕市集', mapQuery: 'Kobe Harborland umie', coords: [34.6798, 135.1835] },
+                { id: 'd1-q3-s2', text: '晚：Umie 神座拉麵', mapQuery: 'どうとんぼり神座 神戸ハーバーランドumie店', coords: [34.6801, 135.1829] },
+                { id: 'd1-q3-s3', text: '① UQ 神戶三宮', mapQuery: 'UNIQLO Kobe Sannomiya', coords: [34.6915, 135.1920] },
+                { id: 'd1-q3-s4', text: '② Muji 無印良品', mapQuery: 'MUJI Kobe BAL', coords: [34.6908, 135.1905] },
+                { id: 'd1-q3-s5', text: '③ Umie Aeon 超市', mapQuery: 'AEON STYLE umie Kobe', coords: [34.6795, 135.1821] },
+                { id: 'd1-q3-s6', text: 'CL1 搭回 CL14 ➔ 扭蛋、鉤織書、文具', mapQuery: 'Sannomiya Center Gai Kobe', coords: [34.6918, 135.1916] }
               ]
             }
           ]
         },
         {
-          day: 2,
-          date: '12/14 (一) 雨',
-          shortTitle: '須磨海洋世界',
+          day: 2, themeColor: '#0284c7', date: '12/14 (一) 雨', shortTitle: '須磨海洋世界',
           area: '須磨海洋世界・垂水 Outlet・Ishida 晚餐',
+          timeline: ['10:00 入園', '11:00 海豚', '11:45 虎鯨', '12:00 企鵝', '12:30 海獅', '12:45 海豹', '13:45 企鵝散步', '15:00 JR垂水', '19:00 Ishida(已訂位)'],
           quests: [
             {
-              id: 'd2-q1',
-              title: '神戶須磨海洋世界（海豚・虎鯨・餵食秀）',
-              time: '10:00 – 14:30（早：飯店早餐）',
-              coords: [34.6439, 135.1283],
-              svgPos: [250, 340],
-              lineColor: '#0072bc',
-              lineName: 'JR 神戶線（普通車限定）',
-              fromCode: 'JR-A61',
-              fromJp: '三ノ宮',
-              fromKana: 'さんのみや',
-              toCode: 'JR-A67',
-              toJp: '須磨海浜公園',
-              toKana: 'すまかいひんこうえん',
-              direction: '往西明石・姫路方面',
-              duration: '12 分鐘｜¥190',
-              exitInfo: '享用飯店早餐後出發，出「南口」步行約 5 分鐘即達園區入口。',
+              id: 'd2-q1', title: '神戶須磨海洋世界（海豚・虎鯨・餵食秀）',
+              time: '10:00 – 14:30（早：飯店早餐）', coords: [34.6439, 135.1283], svgPos: [250, 340],
+              lineColor: '#0072bc', lineName: 'JR 神戶線（普通車限定）',
+              fromCode: 'JR-A61', fromJp: '三ノ宮', fromKana: 'さんのみや',
+              toCode: 'JR-A67', toJp: '須磨海浜公園', toKana: 'すまかいひんこうえん',
+              direction: '往西明石・姫路方面', duration: '12 分鐘｜¥190',
+              exitInfo: '飯店早餐後出發，出「南口」步行約 5 分鐘即達園區。',
               warning: '⚠️ 防呆提醒：「須磨海浜公園」只停【普通車（Local）】！新快速與快速皆不停靠。',
+              rainTip: '☔ 雨天備案：園區多為室內館與遮棚，備雨衣與推車雨罩即可輕鬆玩。',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '11:00 看海豚、11:45 看大虎鯨，還有企鵝散步喔！' },
               navQuery: 'Kobe Suma Sea World',
               sideQuests: [
-                { id: 'd2-q1-s1', text: '早：飯店早餐 ➔ 10:00 入園須磨海洋世界', mapQuery: 'Kobe Suma Sea World' },
-                { id: 'd2-q1-s2', text: '11:00 海豚表演 & 11:45 虎鯨表演', mapQuery: 'Kobe Suma Sea World Orca Stadium' },
-                { id: 'd2-q1-s3', text: '12:00 企鵝 / 12:30 海獅 / 12:45 海豹餵食', mapQuery: 'Kobe Suma Sea World' },
-                { id: 'd2-q1-s4', text: '午：園區餐廳 & 13:45 企鵝散步', mapQuery: 'Kobe Suma Sea World' }
+                { id: 'd2-q1-s1', text: '早：飯店早餐 ➔ 10:00 入園須磨海洋世界', mapQuery: 'Kobe Suma Sea World', coords: [34.6439, 135.1283] },
+                { id: 'd2-q1-s2', text: '11:00 海豚表演 & 11:45 虎鯨表演', mapQuery: 'Kobe Suma Sea World Orca Stadium', coords: [34.6442, 135.1275] },
+                { id: 'd2-q1-s3', text: '12:00 企鵝 / 12:30 海獅 / 12:45 海豹餵食', mapQuery: 'Kobe Suma Sea World', coords: [34.6436, 135.1290] },
+                { id: 'd2-q1-s4', text: '午：園區餐廳 & 13:45 企鵝散步', mapQuery: 'Kobe Suma Sea World', coords: [34.6440, 135.1280] }
               ]
             },
             {
-              id: 'd2-q2',
-              title: '垂水站・三井 Outlet＆BE KOBE 明石大橋',
-              time: '15:00 搭 JR 到垂水站',
-              coords: [34.6263, 135.0497],
-              svgPos: [165, 355],
-              lineColor: '#d97706',
-              lineName: 'JR 神戶線（普通車）',
-              fromCode: 'JR-A67',
-              fromJp: '須磨海浜公園',
-              fromKana: 'すまかいひんこうえん',
-              toCode: 'JR-A70',
-              toJp: '垂水',
-              toKana: 'たるみ',
-              direction: '往西明石・姫路方面',
-              duration: '6 分鐘｜¥180',
-              exitInfo: '垂水站西口步行約 9 分鐘（或搭免費接駁車）即達三井 Outlet 瑪林匹亞神戶。',
-              warning: '',
+              id: 'd2-q2', title: '垂水站・三井 Outlet＆BE KOBE 明石大橋',
+              time: '15:00 搭 JR 到垂水站', coords: [34.6263, 135.0497], svgPos: [165, 355],
+              lineColor: '#d97706', lineName: 'JR 神戶線（普通車）',
+              fromCode: 'JR-A67', fromJp: '須磨海浜公園', fromKana: 'すまかいひんこうえん',
+              toCode: 'JR-A70', toJp: '垂水', toKana: 'たるみ',
+              direction: '往西明石・姫路方面', duration: '6 分鐘｜¥180',
+              exitInfo: '垂水站西口步行約 9 分鐘（或搭免費接駁車）達三井 Outlet 瑪林匹亞神戶。',
+              warning: '', rainTip: '☔ 雨勢較大時，可在垂水站西口搭免費接駁巴士直達室內商場。',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下午來垂水三井 Outlet 逛 Montbell，順便拍 BE KOBE 跟明石大橋！' },
               navQuery: 'Mitsui Outlet Park Marine Pia Kobe',
               sideQuests: [
-                { id: 'd2-q2-s1', text: '① 三井 Outlet（瑪林匹亞神戶）逛街', mapQuery: 'Mitsui Outlet Park Marine Pia Kobe' },
-                { id: 'd2-q2-s2', text: '② Montbell 戶外服飾採買', mapQuery: 'mont-bell Marine Pia Kobe' },
-                { id: 'd2-q2-s3', text: '③ BE KOBE 打卡＋遠眺明石海峽大橋', mapQuery: 'Marine Pia Kobe BE KOBE' }
+                { id: 'd2-q2-s1', text: '① 三井 Outlet（瑪林匹亞神戶）', mapQuery: 'Mitsui Outlet Park Marine Pia Kobe', coords: [34.6263, 135.0497] },
+                { id: 'd2-q2-s2', text: '② Montbell 戶外服飾採買', mapQuery: 'mont-bell Marine Pia Kobe', coords: [34.6266, 135.0491] },
+                { id: 'd2-q2-s3', text: '③ BE KOBE 打卡＋遠眺明石海峽大橋', mapQuery: 'Marine Pia Kobe BE KOBE', coords: [34.6256, 135.0495] }
               ]
             },
             {
-              id: 'd2-q3',
-              title: '回三宮晚餐：19:00 Ishida（已訂位）',
-              time: '19:00 晚餐＆超市採買',
-              coords: [34.6932, 135.1928],
-              svgPos: [505, 220],
-              lineColor: '#e11d48',
-              lineName: 'JR 神戶線（快速／普通）',
-              fromCode: 'JR-A70',
-              fromJp: '垂水',
-              fromKana: 'たるみ',
-              toCode: 'JR-A61',
-              toJp: '三ノ宮',
-              toKana: 'さんのみや',
-              direction: '往三ノ宮・大阪方面',
-              duration: '17 分鐘｜¥310',
-              exitInfo: '預留車程回到三宮準時赴約 19:00 Ishida，餐後順路逛 Kohyo 超市三宮店。',
-              warning: '✅ 訂位確認：19:00 Ishida 已訂位，建議 18:15 前從垂水搭車返回三宮。',
+              id: 'd2-q3', title: '回三宮晚餐：19:00 Ishida（已訂位）',
+              time: '19:00 晚餐＆超市採買', coords: [34.6932, 135.1928], svgPos: [505, 220],
+              lineColor: '#e11d48', lineName: 'JR 神戶線（快速／普通）',
+              fromCode: 'JR-A70', fromJp: '垂水', fromKana: 'たるみ',
+              toCode: 'JR-A61', toJp: '三ノ宮', toKana: 'さんのみや',
+              direction: '往三ノ宮・大阪方面', duration: '17 分鐘｜¥310',
+              exitInfo: '建議 18:15 前從垂水搭車回三宮赴約 19:00 Ishida，餐後逛 Kohyo 超市。',
+              warning: '✅ 訂位確認：19:00 Ishida 已訂位！',
+              rainTip: '',
               dialogue: { emoji: '👩', speaker: '媽媽', text: '晚上吃已訂位的 Ishida 神戶牛，吃完再去 Kohyo 超市買草莓！' },
               navQuery: 'Kobe Beef Steak Ishida Sannomiya',
               sideQuests: [
-                { id: 'd2-q3-s1', text: '搭 JR 回三宮站', mapQuery: 'JR Sannomiya Station' },
-                { id: 'd2-q3-s2', text: '晚：19:00 Ishida 神戶牛排（已訂位）', mapQuery: 'Kobe Beef Steak Ishida Sannomiya' },
-                { id: 'd2-q3-s3', text: 'Kohyo 超市三宮店補貨點心飲料', mapQuery: 'KOHYO Sannomiya Kobe' }
+                { id: 'd2-q3-s1', text: '搭 JR 回三宮站', mapQuery: 'JR Sannomiya Station', coords: [34.6946, 135.1950] },
+                { id: 'd2-q3-s2', text: '晚：19:00 Ishida 神戶牛排（已訂位）', mapQuery: 'Kobe Beef Steak Ishida Sannomiya', coords: [34.6932, 135.1928] },
+                { id: 'd2-q3-s3', text: 'Kohyo 超市三宮店補貨點心飲料', mapQuery: 'KOHYO Sannomiya Kobe', coords: [34.6938, 135.1942] }
               ]
             }
           ]
         },
         {
-          day: 3,
-          date: '12/15 (二) 陰',
-          shortTitle: '明石・神戶港',
+          day: 3, themeColor: '#e11d48', date: '12/15 (二) 陰', shortTitle: '明石・神戶港',
           area: '西村咖啡・生田神社・舞子大橋・神戶塔',
+          timeline: ['15:00 神戶塔(需訂位) + 3F Ready go round'],
           quests: [
             {
-              id: 'd3-q1',
-              title: '西村咖啡早餐 ➔ 生田神社參拜',
-              time: '上午',
-              coords: [34.6949, 135.1906],
-              svgPos: [510, 195],
-              lineColor: '#d97706',
-              lineName: '三宮步行',
-              fromCode: '步行',
-              fromJp: '西村咖啡三宮店',
-              fromKana: 'にしむらこーひー',
-              toCode: '步行',
-              toJp: '生田神社',
-              toKana: 'いくたじんじゃ',
-              direction: '三宮站北側步行 3–5 分鐘',
-              duration: '步行約 5 分鐘',
-              exitInfo: '先到復古經典的 Nishimura’s Coffee 享用早餐，再散步到生田神社參拜。',
-              warning: '',
+              id: 'd3-q1', title: '西村咖啡早餐 ➔ 生田神社參拜',
+              time: '上午', coords: [34.6949, 135.1906], svgPos: [510, 195],
+              lineColor: '#d97706', lineName: '三宮步行',
+              fromCode: '步行', fromJp: '西村咖啡三宮店', fromKana: 'にしむらこーひー',
+              toCode: '步行', toJp: '生田神社', toKana: 'いくたじんじゃ',
+              direction: '三宮站北側步行 3–5 分鐘', duration: '步行約 5 分鐘',
+              exitInfo: '先到 Nishimura’s Coffee 吃早餐，再散步到生田神社參拜。',
+              warning: '', rainTip: '',
               dialogue: { emoji: '👩', speaker: '媽媽', text: '先去西村咖啡喝杯熱拿鐵吃早餐，再去生田神社走走！' },
               navQuery: 'Ikuta Shrine Kobe',
               sideQuests: [
-                { id: 'd3-q1-s1', text: '早：Nishimura’s Coffee 西村咖啡三宮店', mapQuery: 'Kobe Nishimura Coffee Sannomiya' },
-                { id: 'd3-q1-s2', text: '生田神社參拜＆朱紅鳥居拍照', mapQuery: 'Ikuta Shrine Kobe' }
+                { id: 'd3-q1-s1', text: '早：Nishimura’s Coffee 西村咖啡三宮店', mapQuery: 'Kobe Nishimura Coffee Sannomiya', coords: [34.6952, 135.1920] },
+                { id: 'd3-q1-s2', text: '生田神社參拜＆朱紅鳥居拍照', mapQuery: 'Ikuta Shrine Kobe', coords: [34.6949, 135.1906] }
               ]
             },
             {
-              id: 'd3-q2',
-              title: '明石海峽大橋・舞子海上散步道',
-              time: '上午～中午',
-              coords: [34.6311, 135.0342],
-              svgPos: [130, 360],
-              lineColor: '#0072bc',
-              lineName: 'JR 神戶線（快速／普通）',
-              fromCode: 'JR-A61',
-              fromJp: '三ノ宮',
-              fromKana: 'さんのみや',
-              toCode: 'JR-A71',
-              toJp: '舞子',
-              toKana: 'まいこ',
-              direction: '往西明石・姫路方面',
-              duration: '19 分鐘｜¥310',
+              id: 'd3-q2', title: '明石海峽大橋・舞子海上散步道',
+              time: '上午～中午', coords: [34.6311, 135.0342], svgPos: [130, 360],
+              lineColor: '#0072bc', lineName: 'JR 神戶線（快速／普通）',
+              fromCode: 'JR-A61', fromJp: '三ノ宮', fromKana: 'さんのみや',
+              toCode: 'JR-A71', toJp: '舞子', toKana: 'まいこ',
+              direction: '往西明石・姫路方面', duration: '19 分鐘｜¥310',
               exitInfo: '出站往海側步行 5 分鐘即達舞子海上散步道入口。',
               warning: '⚠️ 防呆提醒：JR「新快速」不停舞子站！請搭【快速】或【普通】。',
+              rainTip: '海邊風大，記得戴帽子與拉好防風外套。',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '踩在透明玻璃步道上看底下的大海好刺激喔！' },
               navQuery: 'Maiko Marine Promenade',
               sideQuests: [
-                { id: 'd3-q2-s1', text: '搭 JR 到舞子站', mapQuery: 'Maiko Station Kobe' },
-                { id: 'd3-q2-s2', text: '舞子海上散步道賞明石海峽大橋', mapQuery: 'Maiko Marine Promenade' }
+                { id: 'd3-q2-s1', text: '搭 JR 到舞子站', mapQuery: 'Maiko Station Kobe', coords: [34.6331, 135.0341] },
+                { id: 'd3-q2-s2', text: '舞子海上散步道賞明石海峽大橋', mapQuery: 'Maiko Marine Promenade', coords: [34.6311, 135.0342] }
               ]
             },
             {
-              id: 'd3-q3',
-              title: '15:00 神戶塔（需訂位）＆神戶港美利堅公園',
-              time: '15:00 – 傍晚',
-              coords: [34.6826, 135.1867],
-              svgPos: [435, 305],
-              lineColor: '#e11d48',
-              lineName: 'JR 神戶線（舞子 ➔ 元町／神戸）',
-              fromCode: 'JR-A71',
-              fromJp: '舞子',
-              fromKana: 'まいこ',
-              toCode: 'JR-A62',
-              toJp: '元町（神戶港塔）',
-              toKana: 'もとまち',
-              direction: '往三ノ宮・大阪方面（元町出站步行 10 分）',
-              duration: 'JR 17 分 ＋ 步行 10 分',
-              exitInfo: '登神戶塔與 3F Ready go round 旋轉咖啡廳，沿美利堅公園、BE KOBE 漫步至 Harbor Center。',
-              warning: '🔴 重要提醒：15:00 神戶塔（需訂位）＋ 3F Ready go round，請提早確認預約時段！',
+              id: 'd3-q3', title: '15:00 神戶塔（需訂位）＆神戶港美利堅公園',
+              time: '15:00 – 傍晚', coords: [34.6826, 135.1867], svgPos: [435, 305],
+              lineColor: '#e11d48', lineName: 'JR 神戶線（舞子 ➔ 元町）',
+              fromCode: 'JR-A71', fromJp: '舞子', fromKana: 'まいこ',
+              toCode: 'JR-A62', toJp: '元町（神戶港塔）', toKana: 'もとまち',
+              direction: '往三ノ宮・大阪方面（元町步行 10 分）', duration: 'JR 17 分 ＋ 步行 10 分',
+              exitInfo: '登神戶塔與 3F Ready go round，沿美利堅公園、BE KOBE 漫步至 Harbor Center。',
+              warning: '🔴 重要提醒：15:00 神戶塔（需訂位）＋ 3F Ready go round！',
+              rainTip: '美利堅公園星巴克二樓視野絕佳，適合坐著休息看海。',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下午 3 點上神戶塔看港景，再去美利堅公園買星巴克城市杯！' },
               navQuery: 'Kobe Port Tower',
               sideQuests: [
-                { id: 'd3-q3-s1', text: '15:00 神戶塔（需訂位）＋ 3F Ready go round', mapQuery: 'Kobe Port Tower' },
-                { id: 'd3-q3-s2', text: '① 神戶最低山（神戶塔下）', mapQuery: 'Kobe Port Tower' },
-                { id: 'd3-q3-s3', text: '② 六甲牧場冰淇淋', mapQuery: '六甲牧場カフェ 神戸ハーバーランド' },
-                { id: 'd3-q3-s4', text: '③ 觀音屋起司蛋糕 Harborland 店', mapQuery: '観音屋 ハーバーランドumieモザイク店' },
-                { id: 'd3-q3-s5', text: '美利堅公園＆星巴克買城市杯', mapQuery: 'Starbucks Kobe Meriken Park' },
-                { id: 'd3-q3-s6', text: '經過神戶港 BE KOBE ➔ 逛 Harbor Center', mapQuery: 'Kobe Harbor Center' }
+                { id: 'd3-q3-s1', text: '15:00 神戶塔（需訂位）＋ 3F Ready go round', mapQuery: 'Kobe Port Tower', coords: [34.6826, 135.1867] },
+                { id: 'd3-q3-s2', text: '① 神戶最低山（神戶塔下）', mapQuery: 'Kobe Port Tower', coords: [34.6824, 135.1869] },
+                { id: 'd3-q3-s3', text: '② 六甲牧場冰淇淋', mapQuery: '六甲牧場カフェ 神戸ハーバーランド', coords: [34.6805, 135.1848] },
+                { id: 'd3-q3-s4', text: '③ 觀音屋起司蛋糕 Harborland 店', mapQuery: '観音屋 ハーバーランドumieモザイク店', coords: [34.6798, 135.1856] },
+                { id: 'd3-q3-s5', text: '美利堅公園＆星巴克買城市杯', mapQuery: 'Starbucks Kobe Meriken Park', coords: [34.6819, 135.1889] },
+                { id: 'd3-q3-s6', text: '經過神戶港 BE KOBE ➔ 逛 Harbor Center', mapQuery: 'Kobe Harbor Center', coords: [34.6799, 135.1802] }
               ]
             }
           ]
         },
         {
-          day: 4,
-          date: '12/16 (三) 陰',
-          shortTitle: '神戶動物王國',
+          day: 4, themeColor: '#0d9488', date: '12/16 (三) 陰', shortTitle: '神戶動物王國',
           area: 'Dorsia 早餐・神戶動物王國・Kikusui 牛排',
+          timeline: ['10:00 入園', '10:10 兔子', '10:30 企鵝', '11:30 飛鳥', '12:00 聖誕麋鹿', '12:15 貓頭鷹/鵜鶘', '13:30 狗狗/騎駱駝', '14:30 騎迷你馬', '17:45 Kikusui(需訂位)'],
           quests: [
             {
-              id: 'd4-q1',
-              title: 'Dorsia 早餐 ➔ 神戶動物王國全天互動',
-              time: '10:00 – 15:30',
-              coords: [34.6548, 135.2223],
-              svgPos: [600, 355],
-              lineColor: '#009999',
-              lineName: 'Port Liner ポートライナー',
-              fromCode: 'P01',
-              fromJp: '三宮',
-              fromKana: 'さんのみや',
-              toCode: 'P08',
-              toJp: '計算科学センター',
-              toKana: 'けいさんかがくせんたー',
-              direction: '往神戶機場（神戸空港行き）',
-              duration: '14 分鐘｜¥290',
-              exitInfo: '三宮站周邊吃 Dorsia 早餐後搭車，出站下樓步行 1 分鐘即達園區正門。',
+              id: 'd4-q1', title: 'Dorsia 早餐 ➔ 神戶動物王國全天互動',
+              time: '10:00 – 15:30', coords: [34.6548, 135.2223], svgPos: [600, 355],
+              lineColor: '#009999', lineName: 'Port Liner ポートライナー',
+              fromCode: 'P01', fromJp: '三宮', fromKana: 'さんのみや',
+              toCode: 'P08', toJp: '計算科学センター', toKana: 'けいさんかがくせんたー',
+              direction: '往神戶機場（神戸空港行き）', duration: '14 分鐘｜¥290',
+              exitInfo: '三宮站周邊吃 Dorsia 早餐後搭車，出站下樓步行 1 分鐘即達正門。',
               warning: '⚠️ 務必搭【神戸空港行き】，勿搭到支線「北埠頭行き」。',
+              rainTip: '🚼 全室內恆溫溫室＆無障礙平坦步道，推車與雨天都超輕鬆！',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '要餵企鵝、看飛鳥表演、跟聖誕麋鹿拍照，還要騎駱駝跟迷你馬！' },
               navQuery: 'Kobe Animal Kingdom',
               sideQuests: [
-                { id: 'd4-q1-s1', text: '早：Dorsia 復古喫茶店（三宮站周邊）', mapQuery: 'DORSIA Kobe Asahidori' },
-                { id: 'd4-q1-s2', text: '10:00 神戶動物王國：10:10 兔子 / 10:30 企鵝 / 11:30 飛鳥 / 12:00 聖誕麋鹿', mapQuery: 'Kobe Animal Kingdom' },
-                { id: 'd4-q1-s3', text: '午：園區餐廳 & 12:15 貓頭鷹站手臂 & 12:15 鵜鶘飛行', mapQuery: 'Kobe Animal Kingdom' },
-                { id: 'd4-q1-s4', text: '13:30 狗狗運動表演 / 騎駱駝 & 14:30 騎迷你馬 & 河馬解說', mapQuery: 'Kobe Animal Kingdom' }
+                { id: 'd4-q1-s1', text: '早：Dorsia 復古喫茶店', mapQuery: 'DORSIA Kobe Asahidori', coords: [34.6948, 135.1972] },
+                { id: 'd4-q1-s2', text: '10:10 兔子 / 10:30 企鵝 / 11:30 飛鳥 / 12:00 聖誕麋鹿拍照', mapQuery: 'Kobe Animal Kingdom', coords: [34.6548, 135.2223] },
+                { id: 'd4-q1-s3', text: '午：園區餐廳 & 12:15 貓頭鷹站手臂 & 12:15 鵜鶘飛行', mapQuery: 'Kobe Animal Kingdom', coords: [34.6551, 135.2219] },
+                { id: 'd4-q1-s4', text: '13:30 狗狗運動表演 / 騎駱駝 & 14:30 騎迷你馬 & 河馬解說', mapQuery: 'Kobe Animal Kingdom', coords: [34.6545, 135.2228] }
               ]
             },
             {
-              id: 'd4-q2',
-              title: '17:45 Kobe Kikusui 牛排＆三宮甜點',
-              time: '17:45 晚餐（需訂位）',
-              coords: [34.6929, 135.1950],
-              svgPos: [505, 220],
-              lineColor: '#e11d48',
-              lineName: 'Port Liner ポートライナー',
-              fromCode: 'P08',
-              fromJp: '計算科学センター',
-              fromKana: 'けいさんかがくせんたー',
-              toCode: 'P01',
-              toJp: '三宮',
-              toKana: 'さんのみや',
-              direction: '往三宮（三宮行き）',
-              duration: '14 分鐘｜¥290',
-              exitInfo: '回三宮享用 17:45 Kikusui 牛排，飯後順逛 Manneken 鬆餅、.donut 與神戶阪急。',
-              warning: '🔴 重要提醒：17:45 Kobe Kikusui Steak-ya（需訂位），請確認預約狀態！',
+              id: 'd4-q2', title: '17:45 Kobe Kikusui 牛排＆三宮甜點',
+              time: '17:45 晚餐（需訂位）', coords: [34.6929, 135.1950], svgPos: [505, 220],
+              lineColor: '#e11d48', lineName: 'Port Liner ポートライナー',
+              fromCode: 'P08', fromJp: '計算科学センター', fromKana: 'けいさんかがくせんたー',
+              toCode: 'P01', toJp: '三宮', toKana: 'さんのみや',
+              direction: '往三宮（三宮行き）', duration: '14 分鐘｜¥290',
+              exitInfo: '回三宮享用 17:45 Kikusui 牛排，飯後逛 Manneken 鬆餅、.donut 與神戶阪急。',
+              warning: '🔴 重要提醒：17:45 Kobe Kikusui Steak-ya（需訂位）！',
+              rainTip: '',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '晚上吃 Kikusui 神戶牛，再去買 Manneken 鬆餅跟 .donut！' },
               navQuery: 'Kobe Kikusui Steak-ya',
               sideQuests: [
-                { id: 'd4-q2-s1', text: '晚：17:45 Kobe Kikusui Steak-ya（需訂位）', mapQuery: 'Kobe Kikusui Steak-ya' },
-                { id: 'd4-q2-s2', text: 'Manneken 鬆餅', mapQuery: 'Manneken JR Sannomiya' },
-                { id: 'd4-q2-s3', text: '三宮 .donut 甜甜圈', mapQuery: '.donut Kobe Sannomiya' },
-                { id: 'd4-q2-s4', text: '逛神戶阪急百貨', mapQuery: 'Kobe Hankyu' }
+                { id: 'd4-q2-s1', text: '晚：17:45 Kobe Kikusui Steak-ya（需訂位）', mapQuery: 'Kobe Kikusui Steak-ya', coords: [34.6929, 135.1950] },
+                { id: 'd4-q2-s2', text: 'Manneken 鬆餅', mapQuery: 'Manneken JR Sannomiya', coords: [34.6942, 135.1948] },
+                { id: 'd4-q2-s3', text: '三宮 .donut 甜甜圈', mapQuery: '.donut Kobe Sannomiya', coords: [34.6931, 135.1912] },
+                { id: 'd4-q2-s4', text: '逛神戶阪急百貨', mapQuery: 'Kobe Hankyu', coords: [34.6924, 135.1956] }
               ]
             }
           ]
         },
         {
-          day: 5,
-          date: '12/17 (四)',
-          shortTitle: '神社・香草園',
+          day: 5, themeColor: '#16a34a', date: '12/17 (四)', shortTitle: '神社・香草園',
           area: '北野異人館・教堂咖啡・布引香草園點燈',
+          timeline: ['10:00 Freundlieb教堂咖啡', '12:30 出發香草園', '傍晚點燈後搭纜車下山'],
           quests: [
             {
-              id: 'd5-q1',
-              title: '天滿神社・北野異人館・Freundlieb 教堂咖啡',
-              time: '上午（10:00 教堂咖啡）',
-              coords: [34.7007, 135.1899],
-              svgPos: [480, 175],
-              lineColor: '#d97706',
-              lineName: '三宮步行／City Loop',
-              fromCode: '步行',
-              fromJp: 'Daiwa Roynet PREMIER',
-              fromKana: 'だいわるいねっと',
-              toCode: '步行',
-              toJp: '北野異人館・天滿神社',
-              toKana: 'きたのいじんかん',
-              direction: '沿北野坂緩步上行',
-              duration: '步行約 12–15 分鐘',
-              exitInfo: '超商簡單早餐後逛北野天滿神社與異人館，10:00 到絕美的 Freundlieb 教堂咖啡吃早午餐。',
-              warning: '',
+              id: 'd5-q1', title: '天滿神社・北野異人館・Freundlieb 教堂咖啡',
+              time: '上午（10:00 教堂咖啡）', coords: [34.7007, 135.1899], svgPos: [480, 175],
+              lineColor: '#d97706', lineName: '三宮步行／City Loop',
+              fromCode: '步行', fromJp: 'PREMIER 飯店', fromKana: 'ほてる',
+              toCode: '步行', toJp: '北野異人館・天滿神社', toKana: 'きたのいじんかん',
+              direction: '沿北野坂緩步上行', duration: '步行約 12–15 分鐘',
+              exitInfo: '超商早餐後逛北野天滿神社與異人館，10:00 到 Freundlieb 教堂咖啡吃早午餐。',
+              warning: '', rainTip: '🚼 推車提醒：北野坂為上坡路段，建議慢走或善用 City Loop 巴士。',
               dialogue: { emoji: '👩', speaker: '媽媽', text: '在教堂改造的 Freundlieb 喝咖啡吃三明治超有氣氛！' },
               navQuery: 'Freundlieb Kobe',
               sideQuests: [
-                { id: 'd5-q1-s1', text: '早：超商早餐', mapQuery: HOTEL_INFO.navQuery },
-                { id: 'd5-q1-s2', text: '北野天滿神社', mapQuery: 'Kitano Tenman Shrine Kobe' },
-                { id: 'd5-q1-s3', text: '北野異人館散步拍照', mapQuery: 'Kitano Ijinkan-Gai Kobe' },
-                { id: 'd5-q1-s4', text: '午：10:00 Freundlieb 教堂咖啡', mapQuery: 'Freundlieb Kobe' }
+                { id: 'd5-q1-s1', text: '早：超商早餐', mapQuery: HOTEL_INFO.navQuery, coords: [34.6912, 135.1928] },
+                { id: 'd5-q1-s2', text: '北野天滿神社', mapQuery: 'Kitano Tenman Shrine Kobe', coords: [34.7016, 135.1904] },
+                { id: 'd5-q1-s3', text: '北野異人館散步拍照', mapQuery: 'Kitano Ijinkan-Gai Kobe', coords: [34.7007, 135.1899] },
+                { id: 'd5-q1-s4', text: '午：10:00 Freundlieb 教堂咖啡', mapQuery: 'Freundlieb Kobe', coords: [34.7012, 135.1942] }
               ]
             },
             {
-              id: 'd5-q2',
-              title: '布引香草園聖誕市集＆25m 聖誕樹點燈',
-              time: '12:30 出發 ～ 點燈後下山',
-              coords: [34.7166, 135.1920],
-              svgPos: [525, 135],
-              lineColor: '#10b981',
-              lineName: '神戶布引纜車（ロープウェイ）',
-              fromCode: '纜車',
-              fromJp: 'ハーブ園山麓駅',
-              fromKana: 'さんろくえき',
-              toCode: '纜車',
-              toJp: 'ハーブ園山頂駅',
-              toKana: 'さんちょうえき',
-              direction: '12:30 出發搭纜車上山',
-              duration: '纜車約 10 分鐘',
-              exitInfo: '山上逛聖誕市集與香腸市集，欣賞紅葉光之迴廊、聖誕塔與 25m 聖誕樹點燈，點燈後就搭纜車下山。',
-              warning: '🧥 山上傍晚氣溫較低，記得幫一家三口多備保暖外套與圍巾。',
+              id: 'd5-q2', title: '布引香草園聖誕市集＆25m 聖誕樹點燈',
+              time: '12:30 出發 ～ 點燈後下山', coords: [34.7166, 135.1920], svgPos: [525, 135],
+              lineColor: '#10b981', lineName: '神戶布引纜車（ロープウェイ）',
+              fromCode: '纜車', fromJp: 'ハーブ園山麓駅', fromKana: 'さんろくえき',
+              toCode: '纜車', toJp: 'ハーブ園山頂駅', toKana: 'さんちょうえき',
+              direction: '12:30 出發搭纜車上山', duration: '纜車約 10 分鐘',
+              exitInfo: '逛聖誕市集與香腸市集，看紅葉光之迴廊、聖誕塔與 25m 聖誕樹點燈，點燈後就搭纜車下山。',
+              warning: '🧥 山上傍晚氣溫較低，記得多備保暖外套與暖暖包。',
+              rainTip: '纜車車廂可折疊收納推車，山頂展望廣場有溫暖室內咖啡廳。',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '25 公尺高的巨大聖誕樹點燈好漂亮，還有香香的香腸市集！' },
               navQuery: 'Kobe Nunobiki Herb Gardens',
               sideQuests: [
-                { id: 'd5-q2-s1', text: '12:30 出發 ➔ 布引香草園聖誕市集 & 香腸市集', mapQuery: 'Kobe Nunobiki Herb Gardens' },
-                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈 & 聖誕塔點燈', mapQuery: 'Kobe Nunobiki Herb Gardens' },
-                { id: 'd5-q2-s3', text: '25m 聖誕樹點燈（點燈就搭纜車下山）', mapQuery: 'Kobe Nunobiki Ropeway' }
+                { id: 'd5-q2-s1', text: '12:30 出發 ➔ 聖誕市集 & 香腸市集', mapQuery: 'Kobe Nunobiki Herb Gardens', coords: [34.7166, 135.1920] },
+                { id: 'd5-q2-s2', text: '紅葉光之迴廊點燈 & 聖誕塔點燈', mapQuery: 'Kobe Nunobiki Herb Gardens', coords: [34.7155, 135.1925] },
+                { id: 'd5-q2-s3', text: '25m 聖誕樹點燈（點燈就搭纜車下山）', mapQuery: 'Kobe Nunobiki Ropeway', coords: [34.7170, 135.1915] }
               ]
             },
             {
-              id: 'd5-q3',
-              title: '搭地下鐵回 S03 ➔ 晚餐 Steakland',
-              time: '晚間',
-              coords: [34.6935, 135.1927],
-              svgPos: [505, 220],
-              lineColor: '#009999',
-              lineName: '神戶市營地下鐵 西神・山手線',
-              fromCode: 'S02',
-              fromJp: '新神戸',
-              fromKana: 'しんこうべ',
-              toCode: 'S03',
-              toJp: '三宮',
-              toKana: 'さんのみや',
-              direction: '往西神中央方面（1 站即達）',
-              duration: '走路 5 分 ＋ 地鐵 2 分｜¥210',
-              exitInfo: '下纜車走路 5 分鐘到新神戶站搭地下鐵至 S03 三宮，前往 Steakland 神戶店/館吃晚餐。',
-              warning: '',
+              id: 'd5-q3', title: '搭地下鐵回 S03 ➔ 晚餐 Steakland',
+              time: '晚間', coords: [34.6935, 135.1927], svgPos: [505, 220],
+              lineColor: '#009999', lineName: '神戶市營地下鐵 西神・山手線',
+              fromCode: 'S02', fromJp: '新神戸', fromKana: 'しんこうべ',
+              toCode: 'S03', toJp: '三宮', toKana: 'さんのみや',
+              direction: '往西神中央方面（1 站即達）', duration: '走路 5 分 ＋ 地鐵 2 分｜¥210',
+              exitInfo: '下纜車走路 5 分鐘到新神戶站搭地下鐵至 S03 三宮，吃 Steakland 神戶店/館。',
+              warning: '', rainTip: '',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '下山搭一站地下鐵回三宮，晚上大口吃 Steakland 神戶牛！' },
               navQuery: 'Steakland Kobe',
               sideQuests: [
-                { id: 'd5-q3-s1', text: '下纜車走路 5 分鐘 ➔ 新神戶站搭地下鐵至 S03 三宮', mapQuery: 'Shin-Kobe Station' },
-                { id: 'd5-q3-s2', text: '晚：Steakland 神戶店 / 神戶館', mapQuery: 'Steakland Kobe' }
+                { id: 'd5-q3-s1', text: '下纜車走路 5 分鐘 ➔ 新神戶站搭地下鐵至 S03 三宮', mapQuery: 'Shin-Kobe Station', coords: [34.7065, 135.1955] },
+                { id: 'd5-q3-s2', text: '晚：Steakland 神戶店 / 神戶館', mapQuery: 'Steakland Kobe', coords: [34.6935, 135.1927] }
               ]
             }
           ]
         },
         {
-          day: 6,
-          date: '12/18 (五)',
-          shortTitle: '岡山・倉敷',
+          day: 6, themeColor: '#2563eb', date: '12/18 (五)', shortTitle: '岡山・倉敷',
           area: '倉敷美觀地區・岡山城・新幹線便當',
+          timeline: ['上午 新幹線往岡山➔JR倉敷', '午 梅之木味噌豬排', '下午 岡山城', '晚 新幹線便當'],
           quests: [
             {
-              id: 'd6-q1',
-              title: '新幹線往岡山 ➔ 倉敷美觀地區散策',
-              time: '上午～午餐（早：超商早餐）',
-              coords: [34.5960, 133.7717],
-              svgPos: [140, 175],
-              lineColor: '#003380',
-              lineName: '新神戶 ➔ 山陽新幹線 ➔ JR 倉敷',
-              fromCode: 'S02',
-              fromJp: '新神戸 ➔ 岡山',
-              fromKana: 'しんこうべ・おかやま',
-              toCode: 'JR-W05',
-              toJp: '倉敷（美觀地區）',
-              toKana: 'くらしき',
-              direction: '山陽新幹線到岡山 ➔ 轉乘 JR 山陽本線到倉敷',
-              duration: '新幹線 32 分 ＋ JR 17 分',
-              exitInfo: '三宮前往新神戶站（可搭地鐵西神線 1 站即達），抵倉敷後步行至美觀地區逛街吃午餐。',
-              warning: '',
+              id: 'd6-q1', title: '新幹線往岡山 ➔ 倉敷美觀地區散策',
+              time: '上午～午餐（早：超商早餐）', coords: [34.5960, 133.7717], svgPos: [140, 175],
+              lineColor: '#003380', lineName: '新神戶 ➔ 山陽新幹線 ➔ JR 倉敷',
+              fromCode: 'S02', fromJp: '新神戸 ➔ 岡山', fromKana: 'しんこうべ・おかやま',
+              toCode: 'JR-W05', toJp: '倉敷（美觀地區）', toKana: 'くらしき',
+              direction: '山陽新幹線到岡山 ➔ 轉 JR 山陽本線到倉敷', duration: '新幹線 32 分 ＋ JR 17 分',
+              exitInfo: '抵倉敷站後步行 10 分至美觀地區逛街吃甜點與午餐。',
+              warning: '', rainTip: '🚼 推車提醒：倉敷美觀有石板路與拱橋，推車請慢行。',
               dialogue: { emoji: '👩', speaker: '媽媽', text: '來倉敷吃果物小町白桃霜淇淋、廣榮堂吉備糰子，中午吃梅之木味噌豬排！' },
               navQuery: 'Kurashiki Bikan Historical Quarter',
               sideQuests: [
-                { id: 'd6-q1-s1', text: '早：超商早餐 ➔ 新神戶搭新幹線到岡山 ➔ 轉 JR 到倉敷', mapQuery: 'Kurashiki Station' },
-                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋', mapQuery: '果物小町 倉敷' },
-                { id: 'd6-q1-s3', text: '廣榮堂吉備糰子', mapQuery: '廣榮堂 倉敷雄鶏店' },
-                { id: 'd6-q1-s4', text: '日本單寧布發源地（倉敷丹寧街）', mapQuery: 'Kurashiki Denim Street' },
-                { id: 'd6-q1-s5', text: '阿智神社', mapQuery: 'Achi Shrine Kurashiki' },
-                { id: 'd6-q1-s6', text: '午：梅之木味噌豬排', mapQuery: '味噌かつ梅の木 倉敷' },
-                { id: 'd6-q1-s7', text: '走惠比壽通商店街回車站', mapQuery: '倉敷えびす通商店街' }
+                { id: 'd6-q1-s1', text: '早：超商早餐 ➔ 新神戶搭新幹線到岡山 ➔ 轉 JR 到倉敷', mapQuery: 'Kurashiki Station', coords: [34.6020, 133.7656] },
+                { id: 'd6-q1-s2', text: '果物小町白桃霜淇淋', mapQuery: '果物小町 倉敷', coords: [34.5955, 133.7712] },
+                { id: 'd6-q1-s3', text: '廣榮堂吉備糰子', mapQuery: '廣榮堂 倉敷雄鶏店', coords: [34.5962, 133.7720] },
+                { id: 'd6-q1-s4', text: '日本單寧布發源地（倉敷丹寧街）', mapQuery: 'Kurashiki Denim Street', coords: [34.5948, 133.7719] },
+                { id: 'd6-q1-s5', text: '阿智神社', mapQuery: 'Achi Shrine Kurashiki', coords: [34.5979, 133.7731] },
+                { id: 'd6-q1-s6', text: '午：梅之木味噌豬排', mapQuery: '味噌かつ梅の木 倉敷', coords: [34.5993, 133.7685] },
+                { id: 'd6-q1-s7', text: '走惠比壽通商店街回車站', mapQuery: '倉敷えびす通商店街', coords: [34.5996, 133.7695] }
               ]
             },
             {
-              id: 'd6-q2',
-              title: '岡山路面電車 ➔ 岡山城 ➔ 回程整理行李',
-              time: '下午～晚間',
-              coords: [34.6652, 133.9360],
-              svgPos: [305, 175],
-              lineColor: '#e11d48',
-              lineName: 'JR 山陽本線 ＋ 岡山路面電車',
-              fromCode: 'JR-W05',
-              fromJp: '倉敷 ➔ 岡山站',
-              fromKana: 'くらしき・おかやま',
-              toCode: 'H04',
-              toJp: '城下（岡山城）',
-              toKana: 'しろした',
-              direction: 'JR 回岡山站 ➔ 轉乘路面電車（東山線）至城下',
-              duration: 'JR 17 分 ＋ 路面電車 5 分',
-              exitInfo: '參觀黑色「烏城」岡山城後返回岡山站，買星巴克岡山城市杯與新幹線便當回飯店整理行李。',
-              warning: '',
+              id: 'd6-q2', title: '岡山路面電車 ➔ 岡山城 ➔ 回程整理行李',
+              time: '下午～晚間', coords: [34.6652, 133.9360], svgPos: [305, 175],
+              lineColor: '#e11d48', lineName: 'JR 山陽本線 ＋ 岡山路面電車',
+              fromCode: 'JR-W05', fromJp: '倉敷 ➔ 岡山站', fromKana: 'くらしき・おかやま',
+              toCode: 'H04', toJp: '城下（岡山城）', toKana: 'しろした',
+              direction: 'JR 回岡山站 ➔ 轉路面電車至城下', duration: 'JR 17 分 ＋ 路面電車 5 分',
+              exitInfo: '參觀岡山城後回岡山站買星巴克岡山城市杯與新幹線便當，回飯店整理行李。',
+              warning: '', rainTip: '',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '搭噹噹響的路面電車看黑黑的岡山城，回程在車上吃新幹線便當！' },
               navQuery: 'Okayama Castle',
               sideQuests: [
-                { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車', mapQuery: 'Okayama Station' },
-                { id: 'd6-q2-s2', text: '參觀岡山城', mapQuery: 'Okayama Castle' },
-                { id: 'd6-q2-s3', text: '買星巴克岡山城市杯', mapQuery: 'Starbucks Okayama Station' },
-                { id: 'd6-q2-s4', text: '晚：新幹線便當 ➔ 回 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 整理行李', mapQuery: HOTEL_INFO.navQuery }
+                { id: 'd6-q2-s1', text: '搭 JR 到岡山站 ➔ 轉乘岡山路面電車', mapQuery: 'Okayama Station', coords: [34.6664, 133.9181] },
+                { id: 'd6-q2-s2', text: '參觀岡山城', mapQuery: 'Okayama Castle', coords: [34.6652, 133.9360] },
+                { id: 'd6-q2-s3', text: '買星巴克岡山城市杯', mapQuery: 'Starbucks Okayama Station', coords: [34.6662, 133.9185] },
+                { id: 'd6-q2-s4', text: '晚：新幹線便當 ➔ 回 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 整理行李', mapQuery: HOTEL_INFO.navQuery, coords: [34.6912, 135.1928] }
               ]
             }
           ]
         },
         {
-          day: 7,
-          date: '12/19 (六)',
-          shortTitle: '神戶機場',
+          day: 7, themeColor: '#d97706', date: '12/19 (六)', shortTitle: '神戶機場',
           area: '計程車往機場・09:00 報到退稅・11:30 搭機',
+          timeline: ['09:00 提早報到+退稅', '11:30 搭機返台'],
           quests: [
             {
-              id: 'd7-q1',
-              title: '飯店早餐 ➔ 計程車往機場＆09:00 提早報到退稅',
-              time: '09:00 提早報到＋退稅',
-              coords: HOTEL_INFO.coords,
-              svgPos: [510, 225],
-              lineColor: '#009999',
-              lineName: '計程車直達（請飯店代叫）',
-              fromCode: 'TAXI',
-              fromJp: 'Daiwa Roynet PREMIER',
-              fromKana: 'ほてる',
-              toCode: 'UKB',
-              toJp: '神戸空港',
-              toKana: 'こうべくうこう',
-              direction: '請飯店櫃檯叫計程車直達神戶機場',
-              duration: '車程約 20 分鐘',
-              exitInfo: '享用飯店早餐後請 Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER 櫃檯叫計程車，09:00 抵達神戶機場提早辦理報到，務必預留充裕退稅時間。',
-              warning: '🚕 提醒：請飯店叫計程車直達最省力，並務必於 09:00 提早報到＋預留退稅時間！',
+              id: 'd7-q1', title: '飯店早餐 ➔ 計程車往機場＆09:00 提早報到退稅',
+              time: '09:00 提早報到＋退稅', coords: HOTEL_INFO.coords, svgPos: [510, 225],
+              lineColor: '#009999', lineName: '計程車直達（請飯店代叫）',
+              fromCode: 'TAXI', fromJp: 'PREMIER 飯店', fromKana: 'ほてる',
+              toCode: 'UKB', toJp: '神戸空港', toKana: 'こうべくうこう',
+              direction: '請飯店櫃檯叫計程車直達神戶機場', duration: '車程約 20 分鐘',
+              exitInfo: '飯店早餐後請櫃檯叫計程車，09:00 提早報到並預留充裕退稅時間。',
+              warning: '🚕 請飯店叫計程車最省力，務必於 09:00 提早報到＋預留退稅時間！',
+              rainTip: '',
               dialogue: { emoji: '👨', speaker: '爸爸', text: '行李裝滿滿，請飯店叫計程車直達機場，提早報到辦退稅最安心！' },
               navQuery: 'Kobe Airport',
               sideQuests: [
-                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品', mapQuery: HOTEL_INFO.navQuery },
-                { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場', mapQuery: 'Kobe Airport' },
-                { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間', mapQuery: 'Kobe Airport' }
+                { id: 'd7-q1-s1', text: '早：飯店早餐 & 檢查隨身護照物品', mapQuery: HOTEL_INFO.navQuery, coords: [34.6912, 135.1928] },
+                { id: 'd7-q1-s2', text: '請飯店叫計程車前往神戶機場', mapQuery: 'Kobe Airport', coords: [34.6328, 135.2239] },
+                { id: 'd7-q1-s3', text: '09:00 提早報到＋預留退稅時間', mapQuery: 'Kobe Airport', coords: [34.6328, 135.2239] }
               ]
             },
             {
-              id: 'd7-q2',
-              title: '逛免稅商店・二航展望台看飛機・11:30 搭機',
-              time: '11:30 搭機返台',
-              coords: [34.6328, 135.2239],
-              svgPos: [620, 420],
-              lineColor: '#d97706',
-              lineName: '神戶機場航廈',
-              fromCode: 'UKB',
-              fromJp: '神戶機場',
-              fromKana: 'こうべくうこう',
-              toCode: 'FLIGHT',
-              toJp: '11:30 搭機返家',
-              toKana: 'たいわんへ',
-              direction: '免稅商店 ➔ 二航展望台 ➔ 登機門',
-              duration: '11:30 起飛',
-              exitInfo: '最後逛免稅商店採買神戶伴手禮，帶小朋友到二航展望台看飛機起降，準時 11:30 搭機！',
-              warning: '✈️ 祝一家三口旅途愉快、平安返台，7 日神戶・岡山大冒險圓滿通關！',
+              id: 'd7-q2', title: '逛免稅商店・二航展望台看飛機・11:30 搭機',
+              time: '11:30 搭機返台', coords: [34.6328, 135.2239], svgPos: [620, 420],
+              lineColor: '#d97706', lineName: '神戶機場航廈',
+              fromCode: 'UKB', fromJp: '神戶機場', fromKana: 'こうべくうこう',
+              toCode: 'FLIGHT', toJp: '11:30 搭機返家', toKana: 'たいわんへ',
+              direction: '免稅商店 ➔ 二航展望台 ➔ 登機門', duration: '11:30 起飛',
+              exitInfo: '逛免稅商店買伴手禮，帶小朋友到二航展望台看飛機起降，11:30 搭機返台！',
+              warning: '✈️ 7 日神戶・岡山親子大冒險圓滿通關！',
+              rainTip: '',
               dialogue: { emoji: '👧', speaker: '小女孩', text: '去二航展望台看大飛機，下次還要跟爸比媽咪再來日本玩！' },
               navQuery: 'Kobe Airport Observation Deck',
               sideQuests: [
-                { id: 'd7-q2-s1', text: '逛免稅商店買伴手禮', mapQuery: 'Kobe Airport' },
-                { id: 'd7-q2-s2', text: '二航展望台看飛機拍照', mapQuery: 'Kobe Airport Observation Deck' },
-                { id: 'd7-q2-s3', text: '11:30 搭機平安返回溫暖的家', mapQuery: 'Kobe Airport' }
+                { id: 'd7-q2-s1', text: '逛免稅商店買伴手禮', mapQuery: 'Kobe Airport', coords: [34.6328, 135.2239] },
+                { id: 'd7-q2-s2', text: '二航展望台看飛機拍照', mapQuery: 'Kobe Airport Observation Deck', coords: [34.6331, 135.2235] },
+                { id: 'd7-q2-s3', text: '11:30 搭機平安返回溫暖的家', mapQuery: 'Kobe Airport', coords: [34.6328, 135.2239] }
               ]
             }
           ]
@@ -1090,546 +961,446 @@
       // ================= 2. 3 種完全免 API Key 底圖設定 =================
       const BASEMAPS = [
         {
-          id: 'esri',
-          engine: 'leaflet',
-          btnLabel: '🗺️ 街道',
-          badge: '🗺️ 街道地圖 (Esri)',
-          toast: '🗺️ 已切換：Esri 彩色街道地圖',
+          id: 'esri', engine: 'leaflet', btnLabel: '🗺️ 街道', toast: '🗺️ Esri 彩色街道地圖',
           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-          attribution: '&copy; Esri World Street Map',
-          minZoom: 3,
-          maxZoom: 19
+          attribution: '&copy; Esri World Street Map', minZoom: 3, maxZoom: 19
         },
         {
-          id: 'gsi',
-          engine: 'leaflet',
-          btnLabel: '🇯🇵 日本詳圖',
-          badge: '🇯🇵 日本詳圖 (GSI)',
-          toast: '🇯🇵 已切換：日本國土地理院標準詳圖',
+          id: 'gsi', engine: 'leaflet', btnLabel: '🇯🇵 日本詳圖', toast: '🇯🇵 日本國土地理院標準詳圖',
           url: 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
-          attribution: '&copy; 国土地理院 (GSI)',
-          minZoom: 5,
-          maxZoom: 18
+          attribution: '&copy; 国土地理院 (GSI)', minZoom: 5, maxZoom: 18
         },
         {
-          id: 'svg',
-          engine: 'svg',
-          btnLabel: '🎨 遊戲地圖',
-          badge: '🎨 離線遊戲地圖',
-          toast: '🎨 已切換：暖色離線 RPG 遊戲地圖'
+          id: 'svg', engine: 'svg', btnLabel: '🎨 遊戲地圖', toast: '🎨 離線 RPG 遊戲地圖'
         }
       ];
 
       // ================= 3. 應用程式狀態 =================
-      const STORAGE_KEY = 'kobe_okayama_rpg_ghpages_v5';
+      const STORAGE_KEY = 'kobe_okayama_rpg_stable_20261211';
       let state = {
-        dayIdx: 0,
-        questIdx: 0,
-        completedQuests: {},
-        completedSides: {},
-        hudTab: 'detail',
-        panelMode: 'normal', // 'normal' | 'fullscreen' | 'collapsed'
-        locMode: 'sim',      // 'sim' | 'gps'
-        gpsCoords: null,
-        gpsAccuracy: 0,
-        basemapIndex: 0
+        dayIdx: 0, questIdx: 0,
+        completedQuests: {}, completedSides: {},
+        notes: {}, expenses: [], packing: {},
+        roomNumber: '', jpyRate: 0.215, taxFreeCart: 0,
+        hudTab: 'detail', panelMode: 'normal',
+        locMode: 'sim', gpsCoords: null, gpsAccuracy: 0,
+        basemapIndex: 0, darkMode: false,
+        timelineOpen: true, toolboxTab: 'nearby'
       };
 
-      let map = null;
-      let activeTileLayer = null;
-      let tileErrorCount = 0;
-      let routeLine = null;
-      let questMarkers = [];
-      let hotelMarker = null;
-      let familyMarker = null;
-      let gpsMarker = null;
-      let gpsAccuracyCircle = null;
-      let gpsWatchId = null;
-      let moveAnimFrame = null;
+      let map = null, activeTileLayer = null, tileErrorCount = 0;
+      let routeLine = null, questMarkers = [], sideMarkers = [], hotelMarker = null;
+      let familyMarker = null, gpsMarker = null, gpsAccuracyCircle = null;
+      let gpsWatchId = null, moveAnimFrame = null;
+      let bubbleTimer = null, bubbleExpanded = true;
 
       // ================= 4. 工具函式 =================
-      function getFamilySvgMarkup() {
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // 為每個 SVG 實例加上獨立漸層 ID 前綴，避免多個 SVG 漸層互相干擾變黑
+      function getFamilySvgMarkup(prefix) {
         const tpl = document.getElementById('family-svg-template');
-        return tpl ? tpl.innerHTML.trim() : '';
+        if (!tpl) return '';
+        let html = tpl.innerHTML.trim();
+        const p = prefix || 'fam';
+        ['dadCoatGrad', 'momCoatGrad', 'girlCoatGrad', 'eyeGrad'].forEach(id => {
+          html = html.replace(new RegExp('id="' + id + '"', 'g'), 'id="' + p + '_' + id + '"');
+          html = html.replace(new RegExp('url\\(#' + id + '\\)', 'g'), 'url(#' + p + '_' + id + ')');
+        });
+        return html;
+      }
+
+      function transitNavUrl(dest) {
+        return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=' + encodeURIComponent(dest);
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta); return true;
+        } catch (e) { return false; }
       }
 
       function saveProgress() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            dayIdx: state.dayIdx,
-            questIdx: state.questIdx,
-            completedQuests: state.completedQuests,
-            completedSides: state.completedSides
+            dayIdx: state.dayIdx, questIdx: state.questIdx,
+            completedQuests: state.completedQuests, completedSides: state.completedSides,
+            notes: state.notes, expenses: state.expenses, packing: state.packing,
+            roomNumber: state.roomNumber, jpyRate: state.jpyRate, taxFreeCart: state.taxFreeCart
           }));
         } catch (e) {}
       }
 
       function loadProgress() {
         try {
+          const params = new URLSearchParams(window.location.search);
+          const syncCode = params.get('sync');
+          if (syncCode) {
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(syncCode))));
+            if (decoded && typeof decoded === 'object') {
+              if (decoded.cq) state.completedQuests = decoded.cq;
+              if (decoded.cs) state.completedSides = decoded.cs;
+              if (typeof decoded.d === 'number' && TRIP_DATA[decoded.d]) state.dayIdx = decoded.d;
+              saveProgress();
+              setTimeout(() => showToast('🎉 已匯入 LINE 分享的冒險進度！', true), 400);
+              return;
+            }
+          }
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.dayIdx === 'number' && TRIP_DATA[parsed.dayIdx]) {
-            state.dayIdx = parsed.dayIdx;
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (typeof p.dayIdx === 'number' && TRIP_DATA[p.dayIdx]) state.dayIdx = p.dayIdx;
+            const maxQ = TRIP_DATA[state.dayIdx].quests.length - 1;
+            if (typeof p.questIdx === 'number' && p.questIdx <= maxQ) state.questIdx = p.questIdx;
+            if (p.completedQuests) state.completedQuests = p.completedQuests;
+            if (p.completedSides) state.completedSides = p.completedSides;
+            if (p.notes) state.notes = p.notes;
+            if (Array.isArray(p.expenses)) state.expenses = p.expenses;
+            if (p.packing) state.packing = p.packing;
+            if (typeof p.roomNumber === 'string') state.roomNumber = p.roomNumber;
+            if (typeof p.jpyRate === 'number' && p.jpyRate > 0) state.jpyRate = p.jpyRate;
+            if (typeof p.taxFreeCart === 'number') state.taxFreeCart = p.taxFreeCart;
+          } else {
+            // 若日期介於 2026/12/13–12/19 則自動切換當日分頁
+            const now = new Date();
+            if (now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() >= 13 && now.getDate() <= 19) {
+              const autoIdx = now.getDate() - 13;
+              if (TRIP_DATA[autoIdx]) { state.dayIdx = autoIdx; state.questIdx = 0; }
+            }
           }
-          const maxQ = TRIP_DATA[state.dayIdx].quests.length - 1;
-          if (typeof parsed.questIdx === 'number' && parsed.questIdx <= maxQ) {
-            state.questIdx = parsed.questIdx;
-          }
-          if (parsed.completedQuests) state.completedQuests = parsed.completedQuests;
-          if (parsed.completedSides) state.completedSides = parsed.completedSides;
         } catch (e) {}
       }
 
       function calcExpStats() {
-        let totalPossible = 0;
-        let earned = 0;
-        TRIP_DATA.forEach(d => {
-          d.quests.forEach(q => {
-            totalPossible += 100;
-            if (state.completedQuests[q.id]) earned += 100;
-            q.sideQuests.forEach(sq => {
-              totalPossible += 20;
-              if (state.completedSides[sq.id]) earned += 20;
-            });
+        let total = 0, earned = 0, qDone = 0, qTotal = 0, sDone = 0, sTotal = 0;
+        TRIP_DATA.forEach(d => d.quests.forEach(q => {
+          qTotal++; total += 100;
+          if (state.completedQuests[q.id]) { earned += 100; qDone++; }
+          q.sideQuests.forEach(sq => {
+            sTotal++; total += 20;
+            if (state.completedSides[sq.id]) { earned += 20; sDone++; }
           });
-        });
-        const pct = totalPossible > 0 ? Math.round((earned / totalPossible) * 100) : 0;
+        }));
+        const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
         const lv = Math.min(10, Math.floor(earned / 240) + 1);
-        return { earned, totalPossible, pct, lv };
+        return { earned, total, pct, lv, qDone, qTotal, sDone, sTotal };
       }
 
       function haversineMeters(c1, c2) {
-        const R = 6371000;
-        const toRad = x => (x * Math.PI) / 180;
-        const dLat = toRad(c2[0] - c1[0]);
-        const dLon = toRad(c2[1] - c1[1]);
-        const a = Math.sin(dLat / 2) ** 2 +
-          Math.cos(toRad(c1[0])) * Math.cos(toRad(c2[0])) * Math.sin(dLon / 2) ** 2;
+        const R = 6371000, rad = x => x * Math.PI / 180;
+        const dLat = rad(c2[0] - c1[0]), dLon = rad(c2[1] - c1[1]);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(c1[0])) * Math.cos(rad(c2[0])) * Math.sin(dLon / 2) ** 2;
         return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
       }
-
-      function formatDistance(meters) {
-        if (meters < 1000) return meters + ' m';
-        return (meters / 1000).toFixed(1) + ' km';
-      }
+      function formatDist(m) { return m < 1000 ? m + ' m' : (m / 1000).toFixed(1) + ' km'; }
 
       function showToast(msg, isExp) {
         const el = document.createElement('div');
-        el.className = 'exp-toast px-4 py-2 rounded-full text-[14px] font-black shadow-lg border ' +
-          (isExp
-            ? 'bg-amber-500 text-white border-amber-200'
-            : 'bg-slate-900/95 text-white border-slate-700');
+        el.className = 'exp-toast px-4 py-2 rounded-full text-[13.5px] font-black shadow-lg border ' +
+          (isExp ? 'bg-emerald-600 text-white border-emerald-200' : 'bg-slate-900/95 text-white border-slate-700');
         el.textContent = msg;
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2850);
+        setTimeout(() => el.remove(), 2650);
       }
 
-      // ================= 5. 頂部狀態列 & 分頁渲染 =================
+      function triggerConfetti() {
+        const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#f43f5e', '#a855f7'];
+        for (let i = 0; i < 22; i++) {
+          const p = document.createElement('div');
+          p.className = 'confetti-piece';
+          p.style.left = (Math.random() * 94 + 3) + 'vw';
+          p.style.background = colors[i % colors.length];
+          p.style.animationDelay = (Math.random() * 0.25) + 's';
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1800);
+        }
+        const lvEl = document.getElementById('lv-badge');
+        if (lvEl) { lvEl.classList.remove('lv-bounce'); void lvEl.offsetWidth; lvEl.classList.add('lv-bounce'); }
+      }
+
+      // ================= 5. 頂部與天數分頁 =================
       function updateStatusHeader() {
-        const stats = calcExpStats();
-        document.getElementById('lv-badge').textContent = 'LV.' + stats.lv;
-        document.getElementById('exp-text').textContent = stats.pct + '%';
-        document.getElementById('exp-bar').style.width = stats.pct + '%';
-      }
-
-      function buildDayPillsHtml() {
-        return TRIP_DATA.map((d, idx) => {
-          const doneCount = d.quests.filter(q => state.completedQuests[q.id]).length;
-          const total = d.quests.length;
-          const isSelected = idx === state.dayIdx;
-          const isAllDone = doneCount === total;
-          const cls = isSelected
-            ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-            : isAllDone
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
-          return (
-            '<button type="button" data-day-idx="' + idx + '" class="shrink-0 px-3 py-1.5 rounded-full text-[14px] font-extrabold border transition cursor-pointer ' + cls + '">' +
-              'D' + d.day + ' ' + d.shortTitle + ' <span class="opacity-90 font-bold">' + doneCount + '/' + total + '</span>' +
-            '</button>'
-          );
-        }).join('');
+        const s = calcExpStats();
+        document.getElementById('lv-badge').textContent = 'LV.' + s.lv;
+        document.getElementById('exp-text').textContent = s.pct + '%';
+        document.getElementById('exp-bar').style.width = s.pct + '%';
       }
 
       function renderDayPills() {
-        const html = buildDayPillsHtml();
-        const mainWrap = document.getElementById('day-pills');
-        const fsWrap = document.getElementById('fullscreen-day-pills');
-        if (mainWrap) mainWrap.innerHTML = html;
-        if (fsWrap) fsWrap.innerHTML = html;
-
-        const dayData = TRIP_DATA[state.dayIdx];
-        const fsTitle = document.getElementById('fullscreen-day-title');
-        if (fsTitle) {
-          fsTitle.textContent = 'Day ' + dayData.day + ' ' + dayData.date + '・' + dayData.shortTitle;
-        }
+        const html = TRIP_DATA.map((d, idx) => {
+          const done = d.quests.filter(q => state.completedQuests[q.id]).length;
+          const total = d.quests.length;
+          const sel = idx === state.dayIdx;
+          const allDone = done === total;
+          const style = sel ? 'background:' + d.themeColor + ';border-color:' + d.themeColor + ';color:#ffffff;' : '';
+          const cls = sel ? 'shadow-xs' : (allDone ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-200');
+          return '<button type="button" data-day-idx="' + idx + '" style="' + style + '" class="shrink-0 px-3 py-1.5 rounded-full text-[13.5px] font-extrabold border transition cursor-pointer ' + cls + '">' +
+            'D' + d.day + ' ' + d.shortTitle + ' <span class="opacity-90 font-bold">' + done + '/' + total + '</span></button>';
+        }).join('');
+        document.getElementById('day-pills').innerHTML = html;
+        document.getElementById('fullscreen-day-pills').innerHTML = html;
+        const d = TRIP_DATA[state.dayIdx];
+        document.getElementById('fullscreen-day-title').textContent = 'Day ' + d.day + ' ' + d.date + '・' + d.shortTitle;
       }
 
-      // ================= 6. 任務面板三態切換（一般分割 / 任務列全螢幕 / 收合） =================
       function applyPanelMode(mode) {
         state.panelMode = mode;
         const panel = document.getElementById('hud-panel');
-        const fsTopbar = document.getElementById('fullscreen-topbar');
+        const fsTop = document.getElementById('fullscreen-topbar');
         const fsBtn = document.getElementById('fullscreen-toggle-btn');
-        const drawerBtn = document.getElementById('drawer-toggle-btn');
+        const drBtn = document.getElementById('drawer-toggle-btn');
+        const handle = document.getElementById('drawer-handle');
+        const baseCls = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap';
 
-        const baseBtnCls = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-white text-sky-800 border border-sky-300 hover:bg-sky-100 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap';
-        const activeBtnCls = 'px-2.5 py-1.5 rounded-lg text-[14px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300 hover:bg-sky-200 shadow-2xs active:scale-95 transition cursor-pointer whitespace-nowrap';
-
-        panel.classList.remove('hud-fullscreen', 'h-[54%]', 'h-[60px]');
-
+        panel.classList.remove('hud-fullscreen', 'h-[54%]', 'h-[66px]');
         if (mode === 'fullscreen') {
           panel.classList.add('hud-fullscreen');
-          fsTopbar.classList.remove('hidden');
-          fsTopbar.classList.add('flex');
-          fsBtn.textContent = '🗺️ 回地圖';
-          fsBtn.className = activeBtnCls;
-          drawerBtn.classList.add('hidden');
+          fsTop.classList.remove('hidden'); fsTop.classList.add('flex');
+          handle.classList.add('hidden');
+          fsBtn.textContent = '🗺️ 回地圖'; fsBtn.className = baseCls;
+          drBtn.classList.add('hidden');
         } else if (mode === 'collapsed') {
-          panel.classList.add('h-[60px]');
-          fsTopbar.classList.add('hidden');
-          fsTopbar.classList.remove('flex');
-          fsBtn.textContent = '⛶ 任務列';
-          fsBtn.className = baseBtnCls;
-          drawerBtn.classList.remove('hidden');
-          drawerBtn.textContent = '▲ 展開';
+          panel.classList.add('h-[66px]');
+          fsTop.classList.add('hidden'); fsTop.classList.remove('flex');
+          handle.classList.remove('hidden');
+          fsBtn.textContent = '⛶ 任務列'; fsBtn.className = baseCls;
+          drBtn.classList.remove('hidden'); drBtn.textContent = '▲ 展開';
         } else {
           panel.classList.add('h-[54%]');
-          fsTopbar.classList.add('hidden');
-          fsTopbar.classList.remove('flex');
-          fsBtn.textContent = '⛶ 任務列';
-          fsBtn.className = baseBtnCls;
-          drawerBtn.classList.remove('hidden');
-          drawerBtn.textContent = '▼ 收合';
+          fsTop.classList.add('hidden'); fsTop.classList.remove('flex');
+          handle.classList.remove('hidden');
+          fsBtn.textContent = '⛶ 任務列'; fsBtn.className = baseCls;
+          drBtn.classList.remove('hidden'); drBtn.textContent = '▼ 收合';
         }
-
         setTimeout(() => {
-          if (map && mode !== 'fullscreen') map.invalidateSize();
+          try { if (map && mode !== 'fullscreen') map.invalidateSize(); } catch (e) {}
         }, 320);
       }
 
-      // ================= 7. 地圖引擎切換與渲染 =================
-      function ensureHotelMarker() {
-        if (!map || hotelMarker) return;
-        const hotelMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(HOTEL_INFO.navQuery);
-        const hotelIcon = L.divIcon({
-          className: '',
-          html:
-            '<div class="hotel-pin-wrap">' +
-              '<div class="hotel-pin-badge">🏠</div>' +
-              '<div class="hotel-pin-label">' + HOTEL_INFO.shortLabel + '</div>' +
-            '</div>',
-          iconSize: [44, 52],
-          iconAnchor: [22, 26],
-          popupAnchor: [0, -24]
-        });
-        hotelMarker = L.marker(HOTEL_INFO.coords, {
-          icon: hotelIcon,
-          zIndexOffset: 350
-        }).addTo(map);
-        hotelMarker.bindPopup(
-          '<div style="font-family:\'Noto Sans TC\',sans-serif;min-width:190px;padding:2px;">' +
-            '<div style="font-weight:900;font-size:13.5px;color:#9a3412;margin-bottom:4px;">🏠 住宿飯店（大本營）</div>' +
-            '<div style="font-weight:800;font-size:13px;color:#1e293b;line-height:1.4;margin-bottom:8px;">' + HOTEL_INFO.name + '</div>' +
-            '<a href="' + hotelMapUrl + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:5px 10px;border-radius:8px;background:#0284c7;color:#ffffff;font-weight:800;font-size:12.5px;text-decoration:none;">🧭 Google Maps 導航回飯店</a>' +
-          '</div>'
-        );
-      }
-
-      function initLeafletEngine() {
+      // ================= 6. Engine A: Leaflet 真實地圖 =================
+      function initLeaflet() {
         if (map) return true;
         if (typeof L === 'undefined') return false;
         try {
-          map = L.map('leaflet-map', {
-            zoomControl: false,
-            attributionControl: true
-          }).setView([34.685, 135.195], 12);
+          map = L.map('leaflet-map', { zoomControl: false, attributionControl: true }).setView([34.685, 135.195], 12);
           L.control.zoom({ position: 'bottomright' }).addTo(map);
           ensureHotelMarker();
           return true;
-        } catch (e) {
-          return false;
-        }
+        } catch (e) { return false; }
       }
 
-      function applyBasemap(idx, notify) {
-        state.basemapIndex = idx % BASEMAPS.length;
-        const bm = BASEMAPS[state.basemapIndex];
-        const leafletEl = document.getElementById('leaflet-map');
-        const svgEl = document.getElementById('svg-map-wrap');
-        const badge = document.getElementById('engine-badge');
-        const toggleBtn = document.getElementById('engine-toggle-btn');
-
-        tileErrorCount = 0;
-        if (toggleBtn) toggleBtn.textContent = bm.btnLabel;
-        if (badge) badge.textContent = bm.badge;
-
-        if (bm.engine === 'svg') {
-          leafletEl.classList.add('hidden');
-          svgEl.classList.remove('hidden');
-          renderSvgMap();
-          if (notify) showToast(bm.toast, false);
-          return;
-        }
-
-        if (!initLeafletEngine()) {
-          applyBasemap(2, false);
-          return;
-        }
-
-        svgEl.classList.add('hidden');
-        leafletEl.classList.remove('hidden');
-
-        try {
-          if (activeTileLayer) map.removeLayer(activeTileLayer);
-          activeTileLayer = L.tileLayer(bm.url, {
-            attribution: bm.attribution,
-            minZoom: bm.minZoom || 5,
-            maxZoom: bm.maxZoom || 18
-          });
-          const snapIdx = state.basemapIndex;
-          activeTileLayer.on('tileerror', () => {
-            tileErrorCount++;
-            if (tileErrorCount === 4 && state.basemapIndex === snapIdx) {
-              applyBasemap(state.basemapIndex + 1, true);
-            }
-          });
-          activeTileLayer.addTo(map);
-        } catch (e) {
-          applyBasemap(2, false);
-          return;
-        }
-
-        setTimeout(() => {
-          if (!map) return;
-          map.invalidateSize();
-          if (state.locMode === 'gps' && state.gpsCoords) {
-            renderLeafletMap(false, true);
-          } else {
-            renderLeafletMap(true, false);
-          }
-        }, 80);
-
-        if (notify) showToast(bm.toast, false);
-      }
-
-      function buildLeafletFamilyIcon(dialogueObj) {
-        const bubbleHtml = dialogueObj
-          ? '<div class="family-speech-bubble">' + dialogueObj.emoji + ' ' + dialogueObj.speaker + '：「' + dialogueObj.text + '」</div>'
-          : '';
-        const html =
-          '<div class="family-marker-wrap">' +
-            bubbleHtml +
-            '<div class="family-sparkles">' +
-              '<span class="sparkle-item s1">✨</span>' +
-              '<span class="sparkle-item s2">💖</span>' +
-            '</div>' +
-            '<div class="family-svg-box">' + getFamilySvgMarkup() + '</div>' +
-            '<div class="family-aura"></div>' +
-          '</div>';
-        return L.divIcon({
+      function ensureHotelMarker() {
+        if (!map || hotelMarker) return;
+        const icon = L.divIcon({
           className: '',
-          html: html,
-          iconSize: [90, 84],
-          iconAnchor: [45, 74]
+          html: '<div class="hotel-pin-wrap"><div class="hotel-pin-badge">🏠</div><div class="hotel-pin-label">飯店</div></div>',
+          iconSize: [44, 52], iconAnchor: [22, 26]
         });
+        hotelMarker = L.marker(HOTEL_INFO.coords, { icon: icon, zIndexOffset: 350 }).addTo(map);
+        hotelMarker.on('click', () => openHotelModal('hotel'));
       }
 
-      function moveLeafletFamily(targetCoords, dialogueObj, animate) {
+      function buildFamilyLeafletIcon(dialogueObj) {
+        let bubbleHtml = '';
+        if (dialogueObj) {
+          bubbleHtml = bubbleExpanded
+            ? '<div class="family-speech-bubble">' + dialogueObj.emoji + ' ' + dialogueObj.speaker + '：「' + escapeHtml(dialogueObj.text) + '」</div>'
+            : '<div class="family-speech-mini">💬</div>';
+        }
+        const html = '<div class="family-marker-wrap">' +
+          bubbleHtml +
+          '<div class="family-sparkles"><span class="sparkle-item s1">✨</span><span class="sparkle-item s2">💖</span></div>' +
+          '<div class="family-svg-box">' + getFamilySvgMarkup('lf') + '</div>' +
+          '<div class="family-aura"></div>' +
+        '</div>';
+        return L.divIcon({ className: '', html: html, iconSize: [90, 84], iconAnchor: [45, 74] });
+      }
+
+      function scheduleBubbleCollapse(dialogueObj) {
+        if (bubbleTimer) clearTimeout(bubbleTimer);
+        bubbleExpanded = true;
+        bubbleTimer = setTimeout(() => {
+          bubbleExpanded = false;
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet' && familyMarker) {
+            familyMarker.setIcon(buildFamilyLeafletIcon(dialogueObj));
+          }
+        }, 4000);
+      }
+
+      function moveLeafletFamily(coords, dialogueObj, animate, resetBubble) {
         if (!map) return;
-        const icon = buildLeafletFamilyIcon(dialogueObj);
+        if (resetBubble) scheduleBubbleCollapse(dialogueObj);
+        const icon = buildFamilyLeafletIcon(dialogueObj);
         if (!familyMarker) {
-          familyMarker = L.marker(targetCoords, { icon: icon, zIndexOffset: 900, interactive: false }).addTo(map);
+          familyMarker = L.marker(coords, { icon: icon, zIndexOffset: 900 }).addTo(map);
+          familyMarker.on('click', () => {
+            if (bubbleTimer) clearTimeout(bubbleTimer);
+            bubbleExpanded = !bubbleExpanded;
+            const q = TRIP_DATA[state.dayIdx].quests[state.questIdx];
+            familyMarker.setIcon(buildFamilyLeafletIcon(q.dialogue));
+          });
           return;
         }
         familyMarker.setIcon(icon);
-        if (!animate) {
-          familyMarker.setLatLng(targetCoords);
-          return;
-        }
+        if (!animate) { familyMarker.setLatLng(coords); return; }
         if (moveAnimFrame) cancelAnimationFrame(moveAnimFrame);
-        const start = familyMarker.getLatLng();
-        const startTime = performance.now();
-        const duration = 600;
-
+        const start = familyMarker.getLatLng(), t0 = performance.now();
         function step(now) {
-          const t = Math.min(1, (now - startTime) / duration);
-          const ease = 1 - Math.pow(1 - t, 3);
-          const lat = start.lat + (targetCoords[0] - start.lat) * ease;
-          const lng = start.lng + (targetCoords[1] - start.lng) * ease;
-          familyMarker.setLatLng([lat, lng]);
-          if (t < 1) {
-            moveAnimFrame = requestAnimationFrame(step);
-          }
+          const t = Math.min(1, (now - t0) / 550), ease = 1 - Math.pow(1 - t, 3);
+          familyMarker.setLatLng([start.lat + (coords[0] - start.lat) * ease, start.lng + (coords[1] - start.lng) * ease]);
+          if (t < 1) moveAnimFrame = requestAnimationFrame(step);
         }
         moveAnimFrame = requestAnimationFrame(step);
       }
 
-      function updateGpsLayers() {
-        if (!map) return;
-        if (state.locMode === 'gps' && state.gpsCoords) {
-          if (!gpsMarker) {
-            gpsMarker = L.marker(state.gpsCoords, {
-              icon: L.divIcon({ className: '', html: '<div class="gps-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
-              zIndexOffset: 500,
-              interactive: false
-            }).addTo(map);
-          } else {
-            gpsMarker.setLatLng(state.gpsCoords);
-          }
-
-          const radius = Math.min(Math.max(state.gpsAccuracy || 40, 20), 400);
-          if (!gpsAccuracyCircle) {
-            gpsAccuracyCircle = L.circle(state.gpsCoords, {
-              radius: radius,
-              color: '#2563eb',
-              weight: 1.5,
-              fillColor: '#3b82f6',
-              fillOpacity: 0.16,
-              interactive: false
-            }).addTo(map);
-          } else {
-            gpsAccuracyCircle.setLatLng(state.gpsCoords);
-            gpsAccuracyCircle.setRadius(radius);
-          }
-        } else {
-          if (gpsMarker) {
-            map.removeLayer(gpsMarker);
-            gpsMarker = null;
-          }
-          if (gpsAccuracyCircle) {
-            map.removeLayer(gpsAccuracyCircle);
-            gpsAccuracyCircle = null;
-          }
-        }
-      }
-
-      function renderLeafletMap(fitBounds, focusGps) {
+      function renderLeafletMap(fitBounds, focusGps, resetBubble) {
         if (!map || BASEMAPS[state.basemapIndex].engine !== 'leaflet') return;
+        try {
+          ensureHotelMarker();
+          questMarkers.forEach(m => map.removeLayer(m)); questMarkers = [];
+          sideMarkers.forEach(m => map.removeLayer(m)); sideMarkers = [];
+          if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
 
-        ensureHotelMarker();
-
-        questMarkers.forEach(m => map.removeLayer(m));
-        questMarkers = [];
-        if (routeLine) {
-          map.removeLayer(routeLine);
-          routeLine = null;
-        }
-
-        const dayData = TRIP_DATA[state.dayIdx];
-        const coordsList = dayData.quests.map(q => q.coords);
-
-        if (coordsList.length > 1) {
-          routeLine = L.polyline(coordsList, {
-            color: dayData.quests[state.questIdx].lineColor || '#0072bc',
-            weight: 5,
-            opacity: 0.85,
-            dashArray: '8, 8'
-          }).addTo(map);
-        }
-
-        dayData.quests.forEach((q, idx) => {
-          const isDone = !!state.completedQuests[q.id];
-          const isActive = idx === state.questIdx;
-          const pinHtml =
-            '<div class="quest-pin ' + (isActive ? 'is-active ' : '') + (isDone ? 'is-done' : '') + '" style="background:' + q.lineColor + ';">' +
-              (isDone ? '✓' : (idx + 1)) +
-            '</div>';
-          const icon = L.divIcon({
-            className: '',
-            html: pinHtml,
-            iconSize: [36, 36],
-            iconAnchor: [18, 18]
-          });
-          const marker = L.marker(q.coords, { icon: icon, zIndexOffset: isActive ? 400 : 200 }).addTo(map);
-          marker.on('click', () => selectQuest(idx, true));
-          questMarkers.push(marker);
-        });
-
-        updateGpsLayers();
-
-        const activeQ = dayData.quests[state.questIdx];
-        if (state.locMode === 'gps' && state.gpsCoords) {
-          const distStr = formatDistance(haversineMeters(state.gpsCoords, activeQ.coords));
-          moveLeafletFamily(
-            state.gpsCoords,
-            { emoji: '📍', speaker: '一家三口', text: '我們目前在這裡！距目標 ' + distStr },
-            false
-          );
-          if (focusGps) {
-            map.flyTo(state.gpsCoords, 16, { duration: 0.8 });
+          const d = TRIP_DATA[state.dayIdx];
+          const coordsList = d.quests.map(q => q.coords);
+          if (coordsList.length > 1) {
+            routeLine = L.polyline(coordsList, {
+              color: d.themeColor, weight: 5, opacity: 0.85, dashArray: '10, 8', className: 'flowing-route'
+            }).addTo(map);
           }
-          return;
-        }
 
-        moveLeafletFamily(activeQ.coords, activeQ.dialogue, !fitBounds);
+          const activeQ = d.quests[state.questIdx];
+          activeQ.sideQuests.forEach(sq => {
+            if (!sq.coords) return;
+            const done = !!state.completedSides[sq.id];
+            const sm = L.marker(sq.coords, {
+              icon: L.divIcon({
+                className: '',
+                html: '<div class="side-star-pin ' + (done ? 'is-done' : '') + '">' + (done ? '✓' : '⭐') + '</div>',
+                iconSize: [24, 24], iconAnchor: [12, 12]
+              }),
+              zIndexOffset: 150
+            }).addTo(map);
+            sm.bindPopup('<div style="font-weight:800;font-size:13px;">' + escapeHtml(sq.text) + '<br><a href="' + transitNavUrl(sq.mapQuery || activeQ.navQuery) + '" target="_blank" style="color:#0284c7;text-decoration:underline;">🧭 大眾運輸導航</a></div>');
+            sideMarkers.push(sm);
+          });
 
-        if (fitBounds && coordsList.length > 1) {
-          map.fitBounds(L.latLngBounds(coordsList), { padding: [55, 55], maxZoom: 14 });
-        } else {
-          map.flyTo(activeQ.coords, Math.max(map.getZoom(), 13), { duration: 0.65 });
-        }
+          d.quests.forEach((q, idx) => {
+            const done = !!state.completedQuests[q.id], active = idx === state.questIdx;
+            const m = L.marker(q.coords, {
+              icon: L.divIcon({
+                className: '',
+                html: '<div class="quest-pin ' + (active ? 'is-active ' : '') + (done ? 'is-done' : '') + '" style="background:' + q.lineColor + ';">' + (done ? '✓' : (idx + 1)) + '</div>',
+                iconSize: [36, 36], iconAnchor: [18, 18]
+              }),
+              zIndexOffset: active ? 400 : 200
+            }).addTo(map);
+            m.on('click', () => selectQuest(idx, true));
+            questMarkers.push(m);
+          });
+
+          if (state.locMode === 'gps' && state.gpsCoords) {
+            if (!gpsMarker) {
+              gpsMarker = L.marker(state.gpsCoords, {
+                icon: L.divIcon({ className: '', html: '<div class="gps-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+                zIndexOffset: 500, interactive: false
+              }).addTo(map);
+            } else gpsMarker.setLatLng(state.gpsCoords);
+
+            const rad = Math.min(Math.max(state.gpsAccuracy || 40, 20), 400);
+            if (!gpsAccuracyCircle) {
+              gpsAccuracyCircle = L.circle(state.gpsCoords, {
+                radius: rad, color: '#2563eb', weight: 1.5, fillColor: '#3b82f6', fillOpacity: 0.16, interactive: false
+              }).addTo(map);
+            } else { gpsAccuracyCircle.setLatLng(state.gpsCoords); gpsAccuracyCircle.setRadius(rad); }
+
+            const distStr = formatDist(haversineMeters(state.gpsCoords, activeQ.coords));
+            moveLeafletFamily(state.gpsCoords, { emoji: '📍', speaker: '一家三口', text: '我們在這！距目標 ' + distStr }, false, resetBubble);
+            if (focusGps) map.flyTo(state.gpsCoords, 15, { duration: 0.7 });
+            return;
+          } else {
+            if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
+            if (gpsAccuracyCircle) { map.removeLayer(gpsAccuracyCircle); gpsAccuracyCircle = null; }
+          }
+
+          moveLeafletFamily(activeQ.coords, activeQ.dialogue, !fitBounds, resetBubble);
+          if (fitBounds && coordsList.length > 1) {
+            map.fitBounds(L.latLngBounds(coordsList), { padding: [55, 55], maxZoom: 14 });
+          } else {
+            map.flyTo(activeQ.coords, Math.max(map.getZoom(), 13), { duration: 0.6 });
+          }
+        } catch (e) {}
       }
 
-      // ================= Engine B: 離線暖色 RPG 網格遊戲地圖 =================
+      // ================= 7. Engine B: 離線暖色 RPG 網格遊戲地圖 (800x560 SVG) =================
       function renderSvgMap() {
         const svg = document.getElementById('svg-game-map');
         if (!svg) return;
-        const dayData = TRIP_DATA[state.dayIdx];
-        const activeQ = dayData.quests[state.questIdx];
+        const d = TRIP_DATA[state.dayIdx];
+        const activeQ = d.quests[state.questIdx];
+        const isDark = state.darkMode;
 
-        let html = '';
-        html += '<defs>' +
+        let html = '<defs>' +
           '<pattern id="rpgGrid" width="40" height="40" patternUnits="userSpaceOnUse">' +
-            '<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#f3e8c8" stroke-width="1.2"/>' +
+            '<path d="M 40 0 L 0 0 0 40" fill="none" stroke="' + (isDark ? '#1e293b' : '#f3e8c8') + '" stroke-width="1.2"/>' +
           '</pattern>' +
-          '<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient>' +
-          '<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/></linearGradient>' +
+          '<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="' + (isDark ? '#0f172a' : '#bae6fd') + '"/>' +
+            '<stop offset="100%" stop-color="' + (isDark ? '#1e293b' : '#7dd3fc') + '"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="' + (isDark ? '#334155' : '#fef3c7') + '"/>' +
+            '<stop offset="100%" stop-color="' + (isDark ? '#1e293b' : '#fde68a') + '"/>' +
+          '</linearGradient>' +
         '</defs>';
+
         html += '<rect x="0" y="0" width="800" height="560" fill="url(#seaG)"/>';
         html += '<path d="M0 0 H800 V245 Q690 270 590 260 Q480 295 360 325 Q220 355 110 330 Q40 315 0 280 Z" fill="url(#landG)" stroke="#f59e0b" stroke-width="2.5"/>';
         html += '<rect x="0" y="0" width="800" height="560" fill="url(#rpgGrid)" opacity="0.55"/>';
-        html += '<rect x="545" y="320" width="110" height="62" rx="22" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>';
-        html += '<rect x="570" y="400" width="100" height="44" rx="18" fill="#ffedd5" stroke="#f97316" stroke-width="2.5"/>';
-        html += '<text x="150" y="95" font-size="18" font-weight="900" fill="#92400e" opacity="0.6">岡山・倉敷</text>';
-        html += '<text x="480" y="88" font-size="18" font-weight="900" fill="#92400e" opacity="0.6">神戶・明石</text>';
-        html += '<text x="320" y="480" font-size="19" font-weight="900" fill="#0369a1" opacity="0.45">瀨戶內海・神戶港</text>';
+        html += '<rect x="545" y="320" width="110" height="62" rx="22" fill="' + (isDark ? '#1e3a5f' : '#e0f2fe') + '" stroke="#38bdf8" stroke-width="2.5"/>';
+        html += '<rect x="570" y="400" width="100" height="44" rx="18" fill="' + (isDark ? '#431407' : '#ffedd5') + '" stroke="#f97316" stroke-width="2.5"/>';
+        html += '<text x="150" y="95" font-size="18" font-weight="900" fill="' + (isDark ? '#fde68a' : '#92400e') + '" opacity="0.65">岡山・倉敷</text>';
+        html += '<text x="480" y="88" font-size="18" font-weight="900" fill="' + (isDark ? '#fde68a' : '#92400e') + '" opacity="0.65">神戶・明石</text>';
+        html += '<text x="320" y="480" font-size="19" font-weight="900" fill="' + (isDark ? '#7dd3fc' : '#0369a1') + '" opacity="0.48">瀨戶內海・神戶港</text>';
 
-        if (dayData.quests.length > 1) {
-          const pts = dayData.quests.map(q => q.svgPos[0] + ',' + q.svgPos[1]).join(' ');
-          html += '<polyline points="' + pts + '" fill="none" stroke="' + activeQ.lineColor + '" stroke-width="6" stroke-dasharray="10,8" stroke-linecap="round" opacity="0.88"/>';
+        if (d.quests.length > 1) {
+          const pts = d.quests.map(q => q.svgPos[0] + ',' + q.svgPos[1]).join(' ');
+          html += '<polyline points="' + pts + '" fill="none" stroke="' + d.themeColor + '" stroke-width="6" stroke-dasharray="10,8" stroke-linecap="round" class="flowing-route" opacity="0.9"/>';
         }
 
-        // 常駐飯店小房子圖示
+        // 常駐飯店小房子圖示（可點擊開啟司機大字卡）
         const [hx, hy] = HOTEL_INFO.svgPos;
-        html += '<g style="pointer-events:none;">' +
+        html += '<g class="svg-node-group" data-svg-hotel="1">' +
           '<rect x="' + (hx - 17) + '" y="' + (hy - 17) + '" width="34" height="34" rx="10" fill="#f97316" stroke="#ffffff" stroke-width="3"/>' +
           '<text x="' + hx + '" y="' + (hy + 6) + '" text-anchor="middle" font-size="17">🏠</text>' +
           '<rect x="' + (hx - 22) + '" y="' + (hy + 20) + '" width="44" height="19" rx="9" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>' +
           '<text x="' + hx + '" y="' + (hy + 34) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#9a3412">飯店</text>' +
         '</g>';
 
-        dayData.quests.forEach((q, idx) => {
+        d.quests.forEach((q, idx) => {
           const isDone = !!state.completedQuests[q.id];
           const isActive = idx === state.questIdx;
           const [x, y] = q.svgPos;
           const fill = isDone ? '#10b981' : q.lineColor;
           html += '<g class="svg-node-group" data-svg-quest-idx="' + idx + '">';
-          if (isActive) {
-            html += '<circle cx="' + x + '" cy="' + y + '" r="30" fill="#f59e0b" opacity="0.28"/>';
-          }
+          if (isActive) html += '<circle cx="' + x + '" cy="' + y + '" r="30" fill="#f59e0b" opacity="0.28"/>';
           html += '<circle class="svg-node-circle" cx="' + x + '" cy="' + y + '" r="21" fill="' + fill + '" stroke="#ffffff" stroke-width="4"/>';
           html += '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">' + (isDone ? '✓' : (idx + 1)) + '</text>';
           html += '<rect x="' + (x - 74) + '" y="' + (y + 26) + '" width="148" height="26" rx="8" fill="rgba(255,255,255,0.95)" stroke="#cbd5e1" stroke-width="1.5"/>';
-          html += '<text x="' + x + '" y="' + (y + 44) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">' + q.toJp.slice(0, 10) + '</text>';
+          html += '<text x="' + x + '" y="' + (y + 44) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">' + escapeHtml(q.toJp.slice(0, 10)) + '</text>';
           html += '</g>';
         });
 
+        // 原版一家三口角色（獨立 svg_ 漸層前綴）
         const [fx, fy] = activeQ.svgPos;
         html += '<g transform="translate(' + (fx - 45) + ',' + (fy - 86) + ')" style="pointer-events:none;">' +
           '<ellipse cx="45" cy="72" rx="35" ry="8" fill="rgba(245,158,11,0.45)" stroke="#fffbeb" stroke-width="1.5"/>' +
-          getFamilySvgMarkup() +
+          getFamilySvgMarkup('svg') +
         '</g>';
 
         if (activeQ.dialogue) {
@@ -1638,427 +1409,585 @@
           const by = Math.max(50, fy - 118);
           html += '<g style="pointer-events:none;">' +
             '<rect x="' + (bx - 145) + '" y="' + (by - 20) + '" width="290" height="36" rx="14" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>' +
-            '<text x="' + bx + '" y="' + (by + 3) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3f2a21">' + msg.slice(0, 21) + (msg.length > 21 ? '…' : '') + '</text>' +
+            '<text x="' + bx + '" y="' + (by + 3) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3f2a21">' + escapeHtml(msg.slice(0, 21) + (msg.length > 21 ? '…' : '')) + '</text>' +
           '</g>';
         }
 
         svg.innerHTML = html;
       }
 
-      // ================= 8. HUD 任務面板渲染 =================
-      function getDistanceBadgeText(q) {
-        if (state.locMode === 'gps') {
-          if (state.gpsCoords) {
-            const m = haversineMeters(state.gpsCoords, q.coords);
-            return '📍 距下一關 ' + formatDistance(m);
-          }
-          return '📍 正在定位中...';
+      // ================= 8. 切換底圖引擎 =================
+      function applyBasemap(idx, notify) {
+        state.basemapIndex = idx % BASEMAPS.length;
+        const bm = BASEMAPS[state.basemapIndex];
+        document.getElementById('engine-toggle-btn').textContent = bm.btnLabel;
+        tileErrorCount = 0;
+
+        if (bm.engine === 'svg') {
+          document.getElementById('leaflet-map').classList.add('hidden');
+          document.getElementById('svg-map-wrap').classList.remove('hidden');
+          renderSvgMap();
+          if (notify) showToast(bm.toast, false);
+          return;
         }
-        const dayData = TRIP_DATA[state.dayIdx];
-        const nextQ = dayData.quests[state.questIdx + 1];
-        if (nextQ) {
-          const m = haversineMeters(q.coords, nextQ.coords);
-          return '🎮 距下一關 ' + formatDistance(m);
-        }
-        return '🏁 本日最終關卡';
+
+        if (!initLeaflet()) { applyBasemap(2, false); return; }
+        document.getElementById('svg-map-wrap').classList.add('hidden');
+        document.getElementById('leaflet-map').classList.remove('hidden');
+
+        try {
+          if (activeTileLayer) map.removeLayer(activeTileLayer);
+          activeTileLayer = L.tileLayer(bm.url, { attribution: bm.attribution, minZoom: bm.minZoom, maxZoom: bm.maxZoom });
+          const snap = state.basemapIndex;
+          activeTileLayer.on('tileerror', () => {
+            tileErrorCount++;
+            if (tileErrorCount === 4 && state.basemapIndex === snap) {
+              applyBasemap(state.basemapIndex + 1, true);
+            }
+          });
+          activeTileLayer.addTo(map);
+        } catch (e) { applyBasemap(2, false); return; }
+
+        setTimeout(() => {
+          try { if (map) { map.invalidateSize(); renderLeafletMap(state.locMode !== 'gps', state.locMode === 'gps', true); } } catch (e) {}
+        }, 100);
+        if (notify) showToast(bm.toast, false);
       }
 
-      const MINI_MAP_PIN_SVG =
-        '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/>' +
-          '<circle cx="12" cy="9" r="2.6" fill="#FFFFFF"/>' +
-        '</svg>';
+      // ================= 9. HUD 任務面板渲染 =================
+      const MINI_PIN = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#EA4335"/><circle cx="12" cy="9" r="2.6" fill="#FFF"/></svg>';
 
       function renderHud() {
         const body = document.getElementById('hud-scroll-body');
-        const dayData = TRIP_DATA[state.dayIdx];
-        const q = dayData.quests[state.questIdx];
-        const isDone = !!state.completedQuests[q.id];
+        const d = TRIP_DATA[state.dayIdx], q = d.quests[state.questIdx], isDone = !!state.completedQuests[q.id];
 
-        const tabDetail = document.getElementById('tab-detail-btn');
-        const tabList = document.getElementById('tab-list-btn');
+        const tDet = document.getElementById('tab-detail-btn'), tLst = document.getElementById('tab-list-btn');
         if (state.hudTab === 'detail') {
-          tabDetail.className = 'px-3 py-1.5 rounded-lg text-[14px] font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer whitespace-nowrap';
-          tabList.className = 'px-3 py-1.5 rounded-lg text-[14px] font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer whitespace-nowrap';
+          tDet.style.background = d.themeColor; tDet.style.color = '#fff';
+          tLst.style.background = ''; tLst.style.color = '';
         } else {
-          tabList.className = 'px-3 py-1.5 rounded-lg text-[14px] font-extrabold transition bg-amber-500 text-white shadow-xs cursor-pointer whitespace-nowrap';
-          tabDetail.className = 'px-3 py-1.5 rounded-lg text-[14px] font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 cursor-pointer whitespace-nowrap';
+          tLst.style.background = d.themeColor; tLst.style.color = '#fff';
+          tDet.style.background = ''; tDet.style.color = '';
         }
 
         if (state.hudTab === 'list') {
           body.innerHTML =
-            '<div class="text-[15px] font-extrabold text-slate-600 mb-1">Day ' + dayData.day + '｜' + dayData.date + ' ' + dayData.area + '</div>' +
-            dayData.quests.map((item, idx) => {
-              const done = !!state.completedQuests[item.id];
-              const active = idx === state.questIdx;
-              return (
-                '<button type="button" data-select-quest="' + idx + '" class="w-full text-left p-3.5 rounded-2xl border transition cursor-pointer flex items-center gap-3.5 ' +
-                  (active ? 'bg-amber-50 border-amber-400 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50') + '">' +
-                  '<div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-[15px] shrink-0" style="background:' + (done ? '#10b981' : item.lineColor) + ';">' +
-                    (done ? '✓' : (idx + 1)) +
+            '<div class="text-[14px] font-extrabold text-slate-500">Day ' + d.day + '｜' + d.date + ' ' + d.area + '</div>' +
+            d.quests.map((item, idx) => {
+              const done = !!state.completedQuests[item.id], active = idx === state.questIdx;
+              const sDone = item.sideQuests.filter(sq => state.completedSides[sq.id]).length;
+              const sPct = Math.round((sDone / item.sideQuests.length) * 100);
+              return '<button type="button" data-select-quest="' + idx + '" class="dm-sub w-full text-left p-3.5 rounded-2xl border transition cursor-pointer flex items-center gap-3 ' +
+                (active ? 'bg-amber-50 border-amber-400 shadow-xs' : 'bg-white border-slate-200') + '">' +
+                '<div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-[14px] shrink-0" style="background:' + (done ? '#10b981' : item.lineColor) + ';">' + (done ? '✓' : (idx + 1)) + '</div>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="text-[15.5px] font-black leading-snug">' + escapeHtml(item.title) + '</div>' +
+                  '<div class="flex items-center gap-2 mt-1.5">' +
+                    '<div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:' + sPct + '%"></div></div>' +
+                    '<span class="text-[11.5px] font-black text-sky-800 shrink-0">支線 ' + sDone + '/' + item.sideQuests.length + '</span>' +
                   '</div>' +
-                  '<div class="min-w-0 flex-1">' +
-                    '<div class="text-[16px] font-black text-slate-900 leading-snug">' + item.title + '</div>' +
-                    '<div class="text-[14px] font-bold text-slate-500 mt-1">' + item.lineName + '｜' + item.duration + '</div>' +
-                  '</div>' +
-                  '<span class="text-[14px] font-extrabold text-sky-600 shrink-0">前往 ›</span>' +
-                '</button>'
-              );
+                '</div><span class="text-[14px] font-extrabold text-sky-600 shrink-0">›</span></button>';
             }).join('');
           return;
         }
 
+        let timelineHtml = '';
+        if (d.timeline && d.timeline.length) {
+          const pills = d.timeline.map(t => {
+            const isRes = t.indexOf('訂位') !== -1;
+            return '<span class="px-2.5 py-1 rounded-lg text-[12px] font-extrabold border whitespace-nowrap ' +
+              (isRes ? 'bg-rose-50 text-rose-700 border-rose-300' : 'bg-white text-slate-700 border-slate-200') + '">' + escapeHtml(t) + '</span>';
+          }).join('');
+          timelineHtml =
+            '<div class="dm-sub rounded-xl border border-amber-200 bg-amber-50/70 p-2.5">' +
+              '<button id="toggle-timeline-btn" type="button" class="w-full flex items-center justify-between text-[13px] font-black text-amber-900 cursor-pointer">' +
+                '<span>⏰ 今日場次與訂位</span><span>' + (state.timelineOpen ? '▲' : '▼') + '</span>' +
+              '</button>' +
+              (state.timelineOpen ? '<div class="flex flex-wrap gap-1.5 mt-2">' + pills + '</div>' : '') +
+            '</div>';
+        }
+
         const sidesHtml = q.sideQuests.map(sq => {
-          const checked = !!state.completedSides[sq.id];
-          const sqMapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(sq.mapQuery || q.navQuery);
-          return (
-            '<div class="flex items-center gap-2 p-2.5 rounded-xl border transition ' +
-              (checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100') + '">' +
-              '<label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">' +
-                '<input type="checkbox" data-side-id="' + sq.id + '" class="side-checkbox mt-0.5 w-6 h-6 shrink-0 accent-emerald-600 rounded cursor-pointer" ' + (checked ? 'checked' : '') + ' />' +
-                '<span class="text-[15.5px] leading-relaxed font-bold flex-1 break-words ' + (checked ? 'line-through text-slate-400' : 'text-slate-800') + '">' + sq.text + '</span>' +
-              '</label>' +
-              '<div class="flex items-center gap-1.5 shrink-0">' +
-                '<a href="' + sqMapUrl + '" target="_blank" rel="noopener noreferrer" title="在 Google Maps 開啟" aria-label="在 Google Maps 開啟" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 flex items-center justify-center shadow-2xs active:scale-90 transition shrink-0">' +
-                  MINI_MAP_PIN_SVG +
-                '</a>' +
-                '<span class="text-[12px] font-black w-7 text-right shrink-0 ' + (checked ? 'text-emerald-600' : 'text-amber-600') + '">+20</span>' +
-              '</div>' +
-            '</div>'
-          );
+          const chk = !!state.completedSides[sq.id];
+          return '<div class="flex items-center gap-2 py-2.5 border-b border-slate-100 last:border-b-0">' +
+            '<label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">' +
+              '<input type="checkbox" data-side-id="' + sq.id + '" class="side-checkbox mt-0.5 w-5 h-5 shrink-0 accent-emerald-600 rounded cursor-pointer" ' + (chk ? 'checked' : '') + ' />' +
+              '<span class="text-[15px] leading-snug font-bold flex-1 break-words ' + (chk ? 'line-through text-slate-400' : '') + '">' + escapeHtml(sq.text) + '</span>' +
+            '</label>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<a href="' + transitNavUrl(sq.mapQuery || q.navQuery) + '" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 flex items-center justify-center active:scale-90 transition">' + MINI_PIN + '</a>' +
+              '<span class="text-[12px] font-black w-7 text-right ' + (chk ? 'text-emerald-600' : 'text-amber-600') + '">+20</span>' +
+            '</div></div>';
         }).join('');
 
-        const warningHtml = q.warning
-          ? '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-[15px] font-extrabold text-rose-800 leading-relaxed">' + q.warning + '</div>'
-          : '';
-
-        const navUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.navQuery);
+        const noteVal = state.notes[q.id] || '';
+        const distBadge = state.locMode === 'gps' && state.gpsCoords
+          ? '📍 距目標 ' + formatDist(haversineMeters(state.gpsCoords, q.coords))
+          : (d.quests[state.questIdx + 1] ? '🎮 距下一關 ' + formatDist(haversineMeters(q.coords, d.quests[state.questIdx + 1].coords)) : '🏁 本日最終關');
 
         body.innerHTML =
-          '<div class="flex flex-wrap items-center justify-between gap-2">' +
-            '<span class="px-3 py-1 rounded-full text-[13px] font-black bg-amber-100 text-amber-800 border border-amber-300">' +
-              '🎯 主線任務 (' + (state.questIdx + 1) + '/' + dayData.quests.length + ')' +
-            '</span>' +
-            '<span class="px-3 py-1 rounded-full text-[13px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">' +
-              getDistanceBadgeText(q) +
-            '</span>' +
+          timelineHtml +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="px-2.5 py-1 rounded-full text-[12.5px] font-black text-white" style="background:' + d.themeColor + ';">🎯 關卡 ' + (state.questIdx + 1) + '/' + d.quests.length + '（左右滑切換）</span>' +
+            '<span class="px-2.5 py-1 rounded-full text-[12.5px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">' + distBadge + '</span>' +
           '</div>' +
 
           '<div>' +
-            '<h2 class="text-[20px] sm:text-[22px] font-black text-slate-900 leading-snug">' + q.title + '</h2>' +
-            '<p class="text-[15px] font-bold text-slate-500 mt-1">Day ' + dayData.day + ' ' + dayData.date + '｜' + q.time + '</p>' +
+            '<h2 class="text-[19px] sm:text-[21px] font-black leading-snug">' + escapeHtml(q.title) + '</h2>' +
+            '<p class="text-[14px] font-bold text-slate-500 mt-0.5">Day ' + d.day + ' ' + d.date + '｜' + escapeHtml(q.time) + '</p>' +
           '</div>' +
 
-          '<div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">' +
+          '<div class="dm-sub rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<span class="px-2.5 py-1 rounded-lg text-[14px] font-black text-white" style="background:' + q.lineColor + ';">' + q.lineName + '</span>' +
-              '<span class="text-[14px] font-extrabold text-slate-700">' + q.duration + '</span>' +
+              '<span class="px-2.5 py-0.5 rounded-full text-[13px] font-black text-white" style="background:' + q.lineColor + ';">' + escapeHtml(q.lineName) + '</span>' +
+              '<span class="text-[13.5px] font-extrabold text-slate-600">' + escapeHtml(q.duration) + '</span>' +
             '</div>' +
-            '<div class="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200">' +
+            '<div class="flex items-center gap-2">' +
               '<div class="flex-1 min-w-0">' +
-                '<div class="text-[12px] font-black text-slate-400">' + q.fromCode + '</div>' +
-                '<div class="text-[16px] sm:text-[17px] font-black text-slate-900 leading-tight">' + q.fromJp + '</div>' +
-                '<div class="text-[13px] text-slate-500 truncate mt-0.5">' + q.fromKana + '</div>' +
+                '<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-black text-white mb-0.5" style="background:' + q.lineColor + ';">' + escapeHtml(q.fromCode) + '</span>' +
+                '<div class="text-[15.5px] font-black leading-tight">' + escapeHtml(q.fromJp) + '</div>' +
+                '<div class="text-[11.5px] text-slate-500 truncate">' + escapeHtml(q.fromKana) + '</div>' +
               '</div>' +
-              '<div class="text-xl font-black text-amber-500 shrink-0">➔</div>' +
+              '<div class="flex flex-col items-center shrink-0 px-1"><div class="w-10 h-1 rounded-full" style="background:' + q.lineColor + ';"></div><span class="text-[11px] font-black text-amber-600 mt-0.5">➔</span></div>' +
               '<div class="flex-1 min-w-0 text-right">' +
-                '<div class="text-[12px] font-black text-slate-400">' + q.toCode + '</div>' +
-                '<div class="text-[16px] sm:text-[17px] font-black text-slate-900 leading-tight">' + q.toJp + '</div>' +
-                '<div class="text-[13px] text-slate-500 truncate mt-0.5">' + q.toKana + '</div>' +
+                '<span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-black text-white mb-0.5" style="background:' + q.lineColor + ';">' + escapeHtml(q.toCode) + '</span>' +
+                '<div class="text-[15.5px] font-black leading-tight">' + escapeHtml(q.toJp) + '</div>' +
+                '<div class="text-[11.5px] text-slate-500 truncate">' + escapeHtml(q.toKana) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="text-[15px] font-extrabold text-slate-800">▶ 月台／動線：' + q.direction + '</div>' +
-            '<div class="text-[14px] font-medium text-slate-600 leading-relaxed">🚪 ' + q.exitInfo + '</div>' +
+            '<div class="text-[14px] font-extrabold text-slate-700 pt-1 border-t border-slate-200/80">▶ ' + escapeHtml(q.direction) + '</div>' +
+            '<div class="text-[13.5px] text-slate-600 leading-relaxed">🚪 ' + escapeHtml(q.exitInfo) + '</div>' +
           '</div>' +
 
-          warningHtml +
+          (q.warning ? '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[14px] font-extrabold text-rose-800">' + escapeHtml(q.warning) + '</div>' : '') +
+          (q.rainTip ? '<div class="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-[13px] font-bold text-sky-900">💡 ' + escapeHtml(q.rainTip) + '</div>' : '') +
 
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
-            '<a href="' + navUrl + '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-[16px] font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition">' +
-              '🧭 Google Maps 導航' +
-            '</a>' +
-            '<button id="complete-quest-btn" type="button" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-[16px] font-black shadow-xs active:scale-95 transition cursor-pointer ' +
-              (isDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white') + '">' +
-              (isDone ? '✅ 已完成（取消）' : '✅ 完成此任務 (+100)') +
-            '</button>' +
+            '<a href="' + transitNavUrl(q.navQuery) + '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-[15.5px] font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-xs active:scale-95 transition">🧭 大眾運輸導航</a>' +
+            '<button id="complete-quest-btn" type="button" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-[15.5px] font-black shadow-xs active:scale-95 transition cursor-pointer ' +
+              (isDone ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white') + '">' + (isDone ? '✅ 已完成（取消）' : '✅ 完成此任務 (+100)') + '</button>' +
           '</div>' +
 
-          '<div class="space-y-2.5 pt-1">' +
-            '<div class="text-[15px] font-black text-slate-700">✨ 支線探索與必吃清單（勾選 +20 EXP｜點地標開地圖）</div>' +
-            '<div class="space-y-2">' + sidesHtml + '</div>' +
+          '<div class="pt-1">' +
+            '<div class="text-[14.5px] font-black text-slate-700 mb-1">✨ 支線探索與必吃清單（勾選 +20｜點地標導航）</div>' +
+            '<div class="divide-y divide-slate-100">' + sidesHtml + '</div>' +
+          '</div>' +
+
+          '<div class="pt-1">' +
+            '<input id="quest-note-input" type="text" value="' + escapeHtml(noteVal) + '" placeholder="📝 本站筆記（例如：岡山站東口 2F 置物櫃 #42）" class="dm-sub w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-[13.5px] font-bold focus:outline-none focus:border-sky-400" />' +
           '</div>';
       }
 
-      // ================= 9. 互動行為與即時 GPS 定位 =================
-      function selectDay(dayIdx) {
-        state.dayIdx = dayIdx;
-        state.questIdx = 0;
-        state.hudTab = 'detail';
-        saveProgress();
-        renderDayPills();
-        renderHud();
-        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-          renderLeafletMap(state.locMode !== 'gps', false);
+      // ================= 10. 回飯店大字卡 & 固定高度不跳動工具箱 & 結算卡 =================
+      function openHotelModal(mode) {
+        const box = document.getElementById('driver-card-box');
+        const link = document.getElementById('hotel-nav-link');
+        const hTab = document.getElementById('driver-hotel-tab');
+        const aTab = document.getElementById('driver-airport-tab');
+        if (mode === 'airport') {
+          aTab.className = 'flex-1 py-2 rounded-xl text-[14px] font-black bg-orange-500 text-white cursor-pointer';
+          hTab.className = 'flex-1 py-2 rounded-xl text-[14px] font-bold bg-slate-100 text-slate-700 cursor-pointer';
+          box.innerHTML = '<div class="text-[13px] font-bold text-slate-500">請給計程車司機看：</div><div class="text-[22px] font-black text-slate-900 leading-snug">神戸空港 国際線/第2ターミナルまでお願いします</div><div class="text-[14px] font-bold text-slate-600">〒650-0048 兵庫県神戸市中央区神戸空港1</div>';
+          link.href = transitNavUrl('Kobe Airport');
         } else {
-          renderSvgMap();
+          hTab.className = 'flex-1 py-2 rounded-xl text-[14px] font-black bg-orange-500 text-white cursor-pointer';
+          aTab.className = 'flex-1 py-2 rounded-xl text-[14px] font-bold bg-slate-100 text-slate-700 cursor-pointer';
+          box.innerHTML = '<div class="text-[13px] font-bold text-slate-500">請給計程車司機看：</div><div class="text-[20px] font-black text-slate-900 leading-snug">' + HOTEL_INFO.jpName + '</div><div class="text-[14px] font-bold text-slate-700">' + HOTEL_INFO.jpAddress + '</div><div class="text-[12px] font-bold text-orange-700">（三宮センター街・大丸神戸店近く）</div>';
+          link.href = transitNavUrl(HOTEL_INFO.navQuery);
+        }
+        document.getElementById('hotel-modal').classList.remove('hidden');
+      }
+
+      const TB_TABS = [
+        { id: 'nearby', label: '📍 附近' }, { id: 'fx', label: '💴 匯率' },
+        { id: 'spend', label: '🛍️ 記帳' }, { id: 'vault', label: '🎫 訂位' },
+        { id: 'jp', label: '🗣️ 日文' }, { id: 'sos', label: '🆘 設定' }
+      ];
+
+      function renderToolbox(resetScroll) {
+        // 固定 2x3 等寬按鈕，完全不位移
+        document.getElementById('toolbox-tabs').innerHTML = TB_TABS.map(t =>
+          '<button type="button" data-tb-tab="' + t.id + '" class="w-full py-2 px-1 rounded-xl text-[13.5px] font-extrabold text-center transition cursor-pointer ' +
+          (state.toolboxTab === t.id
+            ? 'bg-sky-600 text-white shadow-xs'
+            : 'bg-white text-slate-700 border border-slate-200 hover:bg-sky-50') + '">' + t.label + '</button>'
+        ).join('');
+
+        const body = document.getElementById('toolbox-body');
+        if (resetScroll && body) body.scrollTop = 0;
+
+        if (state.toolboxTab === 'nearby') {
+          const nearBtns = [
+            { t: '🚼 授乳室／尿布台', q: '授乳室 おむつ交換台' },
+            { t: '🚻 附近廁所', q: '公衆トイレ' },
+            { t: '🏪 便利商店', q: 'コンビニ' },
+            { t: '💊 藥妝店', q: 'ドラッグストア' }
+          ];
+          body.innerHTML =
+            '<div class="grid grid-cols-2 gap-2.5">' +
+              nearBtns.map(b => '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.q) + '" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-black text-[14px] text-center">' + b.t + '</a>').join('') +
+            '</div>' +
+            '<div class="dm-sub p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">' +
+              '<div class="text-[14px] font-black">🌤️ 神戶・岡山即時氣溫</div>' +
+              '<div id="weather-box" class="text-[13.5px] font-bold text-slate-600">載入最新氣象中…</div>' +
+            '</div>';
+          fetchWeather();
+        } else if (state.toolboxTab === 'fx') {
+          const diff = Math.max(0, 5500 - state.taxFreeCart);
+          body.innerHTML =
+            '<div class="dm-sub p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">' +
+              '<div class="flex items-center justify-between"><span class="font-black text-[14px]">💴 日幣秒算台幣</span><span class="text-[12px] font-bold text-slate-500">匯率 <input id="fx-rate-in" type="number" step="0.001" value="' + state.jpyRate + '" class="w-16 px-1.5 py-0.5 rounded border border-slate-300 text-center text-slate-900" /></span></div>' +
+              '<input id="fx-jpy-in" type="number" placeholder="輸入日幣金額 (¥)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-[16px] font-black text-slate-900" />' +
+              '<div class="grid grid-cols-2 gap-2 text-center"><div class="p-2 rounded-xl bg-white border border-slate-200"><div class="text-[11px] text-slate-500 font-bold">含稅約台幣</div><div id="fx-twd" class="text-[18px] font-black text-sky-700">NT$ 0</div></div><div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] text-emerald-700 font-bold">免稅(-10%)約</div><div id="fx-taxfree" class="text-[18px] font-black text-emerald-700">NT$ 0</div></div></div>' +
+            '</div>' +
+            '<div class="dm-sub p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">' +
+              '<div class="flex justify-between items-center"><span class="font-black text-[14px] text-amber-900">🛍️ ¥5,500 免稅湊單累加器</span><button id="tf-clear-btn" type="button" class="text-[12px] font-black text-rose-600 cursor-pointer">歸零</button></div>' +
+              '<div class="flex gap-2"><input id="tf-add-in" type="number" placeholder="輸入單品日幣" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white text-slate-900 font-bold" /><button id="tf-add-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-black cursor-pointer">＋加入</button></div>' +
+              '<div class="text-[14px] font-black text-slate-800">目前累計：¥' + state.taxFreeCart.toLocaleString() + '（約 NT$ ' + Math.round(state.taxFreeCart * state.jpyRate).toLocaleString() + '）</div>' +
+              '<div class="text-[13px] font-extrabold ' + (diff === 0 ? 'text-emerald-700' : 'text-amber-700') + '">' + (diff === 0 ? '🎉 已達 ¥5,500 免稅門檻！' : '還差 ¥' + diff.toLocaleString() + ' 達免稅門檻') + '</div>' +
+            '</div>';
+        } else if (state.toolboxTab === 'spend') {
+          const sumJpy = state.expenses.reduce((a, b) => a + (Number(b.jpy) || 0), 0);
+          body.innerHTML =
+            '<div class="dm-sub p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">' +
+              '<div class="text-[14px] font-black">💰 隨手記帳（累計 ¥' + sumJpy.toLocaleString() + ' / 約 NT$ ' + Math.round(sumJpy * state.jpyRate).toLocaleString() + '）</div>' +
+              '<div class="flex gap-1.5"><input id="exp-item-in" type="text" placeholder="品項（如神戶牛）" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-[13.5px] font-bold" /><input id="exp-jpy-in" type="number" placeholder="¥" class="w-24 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-[13.5px] font-bold" /></div>' +
+              '<div class="flex gap-1.5"><select id="exp-pay-in" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-[13px] font-bold"><option>信用卡</option><option>日幣現金</option><option>ICOCA</option></select><button id="exp-add-btn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-black text-[13.5px] cursor-pointer">記錄</button></div>' +
+              '<div class="space-y-1.5 max-h-40 overflow-y-auto pt-1">' +
+                (state.expenses.length ? state.expenses.map((ex, i) => '<div class="flex items-center justify-between text-[13px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-800"><span class="font-bold truncate">' + escapeHtml(ex.item) + ' <span class="text-slate-400">(' + ex.pay + ')</span></span><span class="font-black shrink-0">¥' + Number(ex.jpy).toLocaleString() + ' <button type="button" data-del-exp="' + i + '" class="text-rose-500 ml-1 cursor-pointer">✕</button></span></div>').join('') : '<div class="text-[12.5px] text-slate-400 text-center py-2">尚無消費紀錄</div>') +
+              '</div>' +
+            '</div>' +
+            '<div class="dm-sub p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[12.5px] space-y-1">' +
+              '<div class="font-black text-[13.5px] mb-1">👕 日本尺碼速查表</div>' +
+              '<div><b>童裝：</b>直接看身高 cm（100 / 110 / 120 / 130）</div>' +
+              '<div><b>鞋碼：</b>日本為腳長 cm（例 23.5cm≈US6.5 / 26.5cm≈US8.5）</div>' +
+              '<div><b>大人服飾：</b>日版偏小半號，Montbell 建議現場試穿</div>' +
+            '</div>';
+        } else if (state.toolboxTab === 'vault') {
+          body.innerHTML =
+            '<div class="dm-sub p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1.5 text-[13.5px] font-bold text-slate-800">' +
+              '<div class="font-black text-rose-800">🎫 重要訂位＆航班保險箱</div>' +
+              '<div>• 飯店：Daiwa Roynet Hotel KOBE-SANNOMIYA PREMIER</div>' +
+              '<div>• 去程 12/13：08:20 登機 ➔ 11:45 神戶機場</div>' +
+              '<div>• Day 2 19:00：Ishida 神戶牛（✅ 已訂位）</div>' +
+              '<div>• Day 3 15:00：神戶塔＋3F Ready go round（🔴 需訂位）</div>' +
+              '<div>• Day 4 17:45：Kobe Kikusui Steak-ya（🔴 需訂位）</div>' +
+              '<div>• 回程 12/19：09:00 提早報到退稅 ➔ 11:30 搭機</div>' +
+              '<div class="pt-1 flex items-center gap-2"><span>🏠 飯店房號：</span><input id="room-num-in" type="text" value="' + escapeHtml(state.roomNumber) + '" placeholder="入住後填寫" class="w-28 px-2 py-1 rounded-lg border border-rose-300 bg-white text-slate-900 font-black" /></div>' +
+            '</div>' +
+            '<div class="space-y-1.5">' +
+              '<div class="text-[14px] font-black">🎒 出門＆回程打包檢查清單</div>' +
+              PACKING_LIST.map(pk => {
+                const chk = !!state.packing[pk.id];
+                return '<label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-slate-800">' +
+                  '<input type="checkbox" data-pack-id="' + pk.id + '" class="pack-cb w-5 h-5 accent-emerald-600" ' + (chk ? 'checked' : '') + ' />' +
+                  '<span class="text-[13.5px] font-bold ' + (chk ? 'line-through text-slate-400' : '') + '">' + (pk.cat === 'return' ? '[回程] ' : '[每日] ') + pk.text + '</span></label>';
+              }).join('') +
+            '</div>';
+        } else if (state.toolboxTab === 'jp') {
+          body.innerHTML =
+            '<div class="space-y-2">' +
+              '<div class="text-[14px] font-black">🗣️ 點擊展開全螢幕大字卡（直接給店員看）</div>' +
+              JP_CARDS.map((c, i) => '<button type="button" data-jp-idx="' + i + '" class="w-full text-left p-3 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 cursor-pointer"><div class="text-[14px] font-black text-sky-900">' + c.zh + '</div><div class="text-[12.5px] font-bold text-slate-600 mt-0.5">' + c.jp + '</div></button>').join('') +
+            '</div>' +
+            '<div class="dm-sub p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[12.5px] font-bold text-slate-800 space-y-1">' +
+              '<div class="font-black text-amber-900">🚃 交通防呆小抄</div>' +
+              '<div>• 須磨海浜公園：JR 只停【普通車】</div>' +
+              '<div>• 舞子站：JR【新快速】不停，搭快速或普通</div>' +
+              '<div>• Port Liner：搭【神戸空港行き】，勿搭北埠頭支線</div>' +
+              '<div>• City Loop：三宮 CL14 ⇄ 神戶港 umie CL1</div>' +
+            '</div>';
+        } else {
+          body.innerHTML =
+            '<div class="grid grid-cols-2 gap-2.5">' +
+              '<a href="tel:110" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-black text-center text-[14px]">🚓 報警 110</a>' +
+              '<a href="tel:119" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-black text-center text-[14px]">🚑 救護 119</a>' +
+              '<a href="https://vjw-lp.digital.go.jp/zh-hant/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-black text-center text-[13.5px]">🛂 Visit Japan Web</a>' +
+              '<a href="https://tenki.jp/forecast/6/31/6310/28100/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 font-black text-center text-[13.5px]">🌦️ tenki.jp 神戶</a>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[13px] font-bold text-slate-700">駐大阪辦事處緊急電話：090-8794-4568</div>' +
+            '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+              '<button id="tb-dark-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 text-white font-black text-[13.5px] cursor-pointer">' + (state.darkMode ? '☀️ 切回日間模式' : '🌙 夜間護眼模式') + '</button>' +
+              '<button id="tb-sync-btn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-black text-[13.5px] cursor-pointer">📤 複製進度連結</button>' +
+              '<button id="tb-cert-btn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white font-black text-[13.5px] cursor-pointer">🏆 通關結算卡</button>' +
+              '<button id="tb-reset-btn" type="button" class="py-2.5 px-3 rounded-xl bg-rose-100 text-rose-700 border border-rose-200 font-black text-[13.5px] cursor-pointer">↺ 重置全部進度</button>' +
+            '</div>';
         }
       }
 
-      function selectQuest(questIdx, switchToDetail) {
-        state.questIdx = questIdx;
-        if (switchToDetail) state.hudTab = 'detail';
-        saveProgress();
-        renderHud();
-        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-          renderLeafletMap(false, false);
-        } else {
-          renderSvgMap();
-        }
+      function fetchWeather() {
+        const box = document.getElementById('weather-box');
+        if (!box) return;
+        try {
+          Promise.all([
+            fetch('https://api.open-meteo.com/v1/forecast?latitude=34.69&longitude=135.19&current=temperature_2m,precipitation_probability').then(r => r.json()),
+            fetch('https://api.open-meteo.com/v1/forecast?latitude=34.66&longitude=133.92&current=temperature_2m,precipitation_probability').then(r => r.json())
+          ]).then(([kb, ok]) => {
+            const el = document.getElementById('weather-box');
+            if (!el) return;
+            el.innerHTML = '<div>• 神戶：' + Math.round(kb.current.temperature_2m) + '°C（降雨機率 ' + (kb.current.precipitation_probability || 0) + '%）</div>' +
+                           '<div>• 岡山：' + Math.round(ok.current.temperature_2m) + '°C（降雨機率 ' + (ok.current.precipitation_probability || 0) + '%）</div>';
+          }).catch(() => {
+            const el = document.getElementById('weather-box');
+            if (el) el.textContent = '目前離線，可點「🆘 設定」內的 tenki.jp 查看即時天氣。';
+          });
+        } catch (e) {}
       }
 
-      function toggleCompleteCurrentQuest() {
-        const dayData = TRIP_DATA[state.dayIdx];
-        const q = dayData.quests[state.questIdx];
-        const wasDone = !!state.completedQuests[q.id];
+      function openCertModal() {
+        const s = calcExpStats();
+        const sumJpy = state.expenses.reduce((a, b) => a + (Number(b.jpy) || 0), 0);
+        document.getElementById('cert-avatar').innerHTML = getFamilySvgMarkup('cert');
+        document.getElementById('cert-stats').innerHTML =
+          '<div class="p-2.5 rounded-xl bg-white border border-amber-200"><div class="text-[11px] font-bold text-slate-500">冒險等級</div><div class="text-[19px] font-black text-amber-600">LV.' + s.lv + ' (' + s.pct + '%)</div></div>' +
+          '<div class="p-2.5 rounded-xl bg-white border border-emerald-200"><div class="text-[11px] font-bold text-slate-500">主線通關</div><div class="text-[19px] font-black text-emerald-600">' + s.qDone + ' / ' + s.qTotal + '</div></div>' +
+          '<div class="p-2.5 rounded-xl bg-white border border-sky-200"><div class="text-[11px] font-bold text-slate-500">美食＆支線</div><div class="text-[19px] font-black text-sky-600">' + s.sDone + ' / ' + s.sTotal + '</div></div>' +
+          '<div class="p-2.5 rounded-xl bg-white border border-rose-200"><div class="text-[11px] font-bold text-slate-500">記錄花費</div><div class="text-[16px] font-black text-rose-600">¥' + sumJpy.toLocaleString() + '</div></div>';
+        document.getElementById('cert-modal').classList.remove('hidden');
+      }
 
-        if (wasDone) {
-          delete state.completedQuests[q.id];
-          showToast('已取消完成標記', false);
-        } else {
-          state.completedQuests[q.id] = true;
+      // ================= 11. 互動與 GPS =================
+      function selectDay(idx) {
+        state.dayIdx = idx; state.questIdx = 0; state.hudTab = 'detail';
+        saveProgress(); renderDayPills(); renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(state.locMode !== 'gps', false, true);
+        else renderSvgMap();
+      }
+
+      function selectQuest(idx, toDetail) {
+        state.questIdx = idx; if (toDetail) state.hudTab = 'detail';
+        saveProgress(); renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(false, false, true);
+        else renderSvgMap();
+      }
+
+      function toggleCompleteQuest() {
+        const d = TRIP_DATA[state.dayIdx], q = d.quests[state.questIdx], was = !!state.completedQuests[q.id];
+        if (was) { delete state.completedQuests[q.id]; showToast('已取消完成標記', false); }
+        else {
+          state.completedQuests[q.id] = true; triggerConfetti();
           showToast('🎉 任務通關！+100 EXP', true);
-
-          if (state.questIdx + 1 < dayData.quests.length) {
-            state.questIdx++;
-          } else if (state.dayIdx + 1 < TRIP_DATA.length) {
-            showToast('🏆 Day ' + dayData.day + ' 全部通關！', true);
-          }
+          if (state.questIdx + 1 < d.quests.length) state.questIdx++;
         }
-
-        saveProgress();
-        updateStatusHeader();
-        renderDayPills();
-        renderHud();
-        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-          renderLeafletMap(false, false);
-        } else {
-          renderSvgMap();
-        }
-      }
-
-      function updateModeButtonsUI() {
-        const simBtn = document.getElementById('mode-sim-btn');
-        const gpsBtn = document.getElementById('mode-gps-btn');
-        if (state.locMode === 'gps') {
-          gpsBtn.className = 'px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer';
-          simBtn.className = 'px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
-        } else {
-          simBtn.className = 'px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer';
-          gpsBtn.className = 'px-1.5 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer';
-        }
-      }
-
-      function handleGpsError(err) {
-        let msg = '📍 無法取得 GPS，請檢查 iPhone「設定 > 定位服務 > Safari 網站」是否開啟';
-        if (err && err.code === 1) {
-          msg = '📍 定位權限被拒絕，請在 Safari 網站設定允許位置存取';
-        } else if (err && err.code === 3) {
-          msg = '📍 定位逾時，請移動至訊號較佳處再點一次 📍 GPS';
-        }
-        showToast(msg, false);
-        if (!state.gpsCoords) {
-          setLocMode('sim');
-        }
+        saveProgress(); updateStatusHeader(); renderDayPills(); renderHud();
+        if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(false, false, !was);
+        else renderSvgMap();
       }
 
       function setLocMode(mode) {
+        const simBtn = document.getElementById('mode-sim-btn'), gpsBtn = document.getElementById('mode-gps-btn');
         if (mode === 'sim') {
           state.locMode = 'sim';
-          if (gpsWatchId !== null && navigator.geolocation) {
-            navigator.geolocation.clearWatch(gpsWatchId);
-            gpsWatchId = null;
-          }
-          updateModeButtonsUI();
+          try { if (gpsWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; } } catch (e) {}
+          simBtn.className = 'px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer';
+          gpsBtn.className = 'px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 cursor-pointer';
           renderHud();
-          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-            renderLeafletMap(false, false);
-          } else {
-            renderSvgMap();
-          }
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(false, false, false);
           return;
         }
-
-        if (!navigator.geolocation) {
-          showToast('📍 此瀏覽器不支援 GPS 定位，已維持模擬模式', false);
-          setLocMode('sim');
-          return;
-        }
-
-        if (BASEMAPS[state.basemapIndex].engine !== 'leaflet') {
-          applyBasemap(0, false);
-        }
-
-        const wasGps = state.locMode === 'gps';
+        if (!navigator.geolocation) { showToast('📍 此裝置不支援 GPS', false); return; }
+        if (BASEMAPS[state.basemapIndex].engine !== 'leaflet') applyBasemap(0, false);
         state.locMode = 'gps';
-        updateModeButtonsUI();
-        renderHud();
-
-        if (state.gpsCoords && map) {
-          renderLeafletMap(false, true);
-          showToast(wasGps ? '📍 已重新置中到您的目前位置' : '📍 正在更新您的目前位置…', false);
-        } else {
-          showToast('📍 正在取得 GPS 定位…', false);
-        }
-
+        gpsBtn.className = 'px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-extrabold transition bg-amber-500 text-white cursor-pointer';
+        simBtn.className = 'px-2 py-1 rounded-md text-[12px] sm:text-[13px] font-bold transition text-slate-600 cursor-pointer';
+        showToast('📍 正在取得 GPS 定位…', false);
         const geoOpts = { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 };
-
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            if (state.locMode !== 'gps') return;
+        try {
+          navigator.geolocation.getCurrentPosition(pos => {
             state.gpsCoords = [pos.coords.latitude, pos.coords.longitude];
             state.gpsAccuracy = pos.coords.accuracy || 35;
-            renderHud();
-            renderLeafletMap(false, true);
+            renderHud(); renderLeafletMap(false, true, true);
             showToast('📍 已定位到您的目前位置！', true);
-          },
-          handleGpsError,
-          geoOpts
-        );
-
-        if (gpsWatchId === null) {
-          gpsWatchId = navigator.geolocation.watchPosition(
-            pos => {
+          }, () => { showToast('📍 無法取得 GPS，已切回模擬模式', false); setLocMode('sim'); }, geoOpts);
+          if (gpsWatchId === null) {
+            gpsWatchId = navigator.geolocation.watchPosition(pos => {
               if (state.locMode !== 'gps') return;
-              const isFirst = !state.gpsCoords;
               state.gpsCoords = [pos.coords.latitude, pos.coords.longitude];
               state.gpsAccuracy = pos.coords.accuracy || 35;
-              renderHud();
-              renderLeafletMap(false, isFirst);
-            },
-            () => {},
-            geoOpts
-          );
-        }
+              renderHud(); renderLeafletMap(false, false, false);
+            }, () => {}, geoOpts);
+          }
+        } catch (e) { setLocMode('sim'); }
       }
 
-      // ================= 10. 事件綁定 =================
+      // ================= 12. 事件綁定 =================
       function bindEvents() {
-        document.getElementById('engine-toggle-btn').addEventListener('click', () => {
-          applyBasemap(state.basemapIndex + 1, true);
-        });
+        window.addEventListener('resize', () => { try { if (map) map.invalidateSize(); } catch (e) {} });
 
+        document.getElementById('lv-badge').addEventListener('click', openCertModal);
+        document.getElementById('close-cert-btn').addEventListener('click', () => document.getElementById('cert-modal').classList.add('hidden'));
+
+        document.getElementById('engine-toggle-btn').addEventListener('click', () => applyBasemap(state.basemapIndex + 1, true));
         document.getElementById('mode-sim-btn').addEventListener('click', () => setLocMode('sim'));
         document.getElementById('mode-gps-btn').addEventListener('click', () => setLocMode('gps'));
-
         document.getElementById('fit-bounds-btn').addEventListener('click', () => {
           if (state.locMode === 'gps') setLocMode('sim');
-          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-            renderLeafletMap(true, false);
-          } else {
-            renderSvgMap();
-          }
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(true, false, false);
+          else renderSvgMap();
         });
 
         ['day-pills', 'fullscreen-day-pills'].forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.addEventListener('click', e => {
-            const btn = e.target.closest('[data-day-idx]');
-            if (!btn) return;
-            selectDay(parseInt(btn.getAttribute('data-day-idx'), 10));
+          document.getElementById(id).addEventListener('click', e => {
+            const b = e.target.closest('[data-day-idx]');
+            if (b) selectDay(parseInt(b.getAttribute('data-day-idx'), 10));
           });
         });
 
+        // 離線 SVG 遊戲地圖節點與飯店點擊
         document.getElementById('svg-game-map').addEventListener('click', e => {
+          if (e.target.closest('[data-svg-hotel]')) { openHotelModal('hotel'); return; }
           const g = e.target.closest('[data-svg-quest-idx]');
-          if (!g) return;
-          selectQuest(parseInt(g.getAttribute('data-svg-quest-idx'), 10), true);
+          if (g) selectQuest(parseInt(g.getAttribute('data-svg-quest-idx'), 10), true);
         });
 
-        document.getElementById('tab-detail-btn').addEventListener('click', () => {
-          state.hudTab = 'detail';
-          renderHud();
-        });
-        document.getElementById('tab-list-btn').addEventListener('click', () => {
-          state.hudTab = 'list';
-          renderHud();
-        });
+        document.getElementById('tab-detail-btn').addEventListener('click', () => { state.hudTab = 'detail'; renderHud(); });
+        document.getElementById('tab-list-btn').addEventListener('click', () => { state.hudTab = 'list'; renderHud(); });
+        document.getElementById('fullscreen-toggle-btn').addEventListener('click', () => applyPanelMode(state.panelMode === 'fullscreen' ? 'normal' : 'fullscreen'));
+        document.getElementById('exit-fullscreen-btn').addEventListener('click', () => applyPanelMode('normal'));
+        document.getElementById('drawer-toggle-btn').addEventListener('click', () => applyPanelMode(state.panelMode === 'collapsed' ? 'normal' : 'collapsed'));
 
-        document.getElementById('fullscreen-toggle-btn').addEventListener('click', () => {
-          applyPanelMode(state.panelMode === 'fullscreen' ? 'normal' : 'fullscreen');
-        });
-        document.getElementById('exit-fullscreen-btn').addEventListener('click', () => {
-          applyPanelMode('normal');
-        });
+        // iOS 抽屜拉把上下滑動
+        let handleY = 0;
+        const handleEl = document.getElementById('drawer-handle');
+        handleEl.addEventListener('touchstart', e => { handleY = e.touches[0].clientY; }, { passive: true });
+        handleEl.addEventListener('touchend', e => {
+          const dy = e.changedTouches[0].clientY - handleY;
+          if (dy < -35) applyPanelMode(state.panelMode === 'collapsed' ? 'normal' : 'fullscreen');
+          else if (dy > 35) applyPanelMode(state.panelMode === 'fullscreen' ? 'normal' : 'collapsed');
+        }, { passive: true });
 
-        document.getElementById('drawer-toggle-btn').addEventListener('click', () => {
-          applyPanelMode(state.panelMode === 'collapsed' ? 'normal' : 'collapsed');
-        });
-
-        document.getElementById('hud-scroll-body').addEventListener('click', e => {
-          if (e.target.closest('#complete-quest-btn')) {
-            toggleCompleteCurrentQuest();
-            return;
+        // HUD 內容區點擊、輸入、左右滑動切關卡
+        const hudBody = document.getElementById('hud-scroll-body');
+        let swipeX = 0, swipeY = 0;
+        hudBody.addEventListener('touchstart', e => { swipeX = e.touches[0].clientX; swipeY = e.touches[0].clientY; }, { passive: true });
+        hudBody.addEventListener('touchend', e => {
+          if (state.hudTab !== 'detail') return;
+          const dx = e.changedTouches[0].clientX - swipeX, dy = Math.abs(e.changedTouches[0].clientY - swipeY);
+          if (Math.abs(dx) > 65 && dy < 45) {
+            const len = TRIP_DATA[state.dayIdx].quests.length;
+            if (dx < 0 && state.questIdx + 1 < len) selectQuest(state.questIdx + 1, true);
+            else if (dx > 0 && state.questIdx > 0) selectQuest(state.questIdx - 1, true);
           }
-          const qBtn = e.target.closest('[data-select-quest]');
-          if (qBtn) {
-            selectQuest(parseInt(qBtn.getAttribute('data-select-quest'), 10), true);
-          }
-        });
+        }, { passive: true });
 
-        document.getElementById('hud-scroll-body').addEventListener('change', e => {
+        hudBody.addEventListener('click', e => {
+          if (e.target.closest('#complete-quest-btn')) { toggleCompleteQuest(); return; }
+          if (e.target.closest('#toggle-timeline-btn')) { state.timelineOpen = !state.timelineOpen; renderHud(); return; }
+          const qb = e.target.closest('[data-select-quest]');
+          if (qb) selectQuest(parseInt(qb.getAttribute('data-select-quest'), 10), true);
+        });
+        hudBody.addEventListener('change', e => {
           if (e.target.classList.contains('side-checkbox')) {
             const sid = e.target.getAttribute('data-side-id');
-            if (e.target.checked) {
-              state.completedSides[sid] = true;
-              showToast('✨ 支線達成！+20 EXP', true);
-            } else {
-              delete state.completedSides[sid];
-            }
-            saveProgress();
-            updateStatusHeader();
-            renderHud();
+            if (e.target.checked) { state.completedSides[sid] = true; showToast('✨ 支線達成！+20 EXP', true); }
+            else delete state.completedSides[sid];
+            saveProgress(); updateStatusHeader(); renderHud();
+            if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(false, false, false);
+          }
+        });
+        hudBody.addEventListener('input', e => {
+          if (e.target.id === 'quest-note-input') {
+            const q = TRIP_DATA[state.dayIdx].quests[state.questIdx];
+            state.notes[q.id] = e.target.value; saveProgress();
           }
         });
 
-        const modal = document.getElementById('reset-modal');
-        document.getElementById('open-reset-btn').addEventListener('click', () => modal.classList.remove('hidden'));
-        document.getElementById('cancel-reset-btn').addEventListener('click', () => modal.classList.add('hidden'));
-        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
-          state.dayIdx = 0;
-          state.questIdx = 0;
-          state.completedQuests = {};
-          state.completedSides = {};
-          saveProgress();
-          modal.classList.add('hidden');
-          updateStatusHeader();
-          renderDayPills();
-          renderHud();
-          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') {
-            renderLeafletMap(true, false);
-          } else {
-            renderSvgMap();
+        // 回飯店 Modal
+        document.getElementById('open-hotel-btn').addEventListener('click', () => openHotelModal('hotel'));
+        document.getElementById('close-hotel-btn').addEventListener('click', () => document.getElementById('hotel-modal').classList.add('hidden'));
+        document.getElementById('driver-hotel-tab').addEventListener('click', () => openHotelModal('hotel'));
+        document.getElementById('driver-airport-tab').addEventListener('click', () => openHotelModal('airport'));
+
+        // 固定高度工具箱 Modal
+        document.getElementById('open-toolbox-btn').addEventListener('click', () => { renderToolbox(true); document.getElementById('toolbox-modal').classList.remove('hidden'); });
+        document.getElementById('close-toolbox-btn').addEventListener('click', () => document.getElementById('toolbox-modal').classList.add('hidden'));
+        document.getElementById('toolbox-tabs').addEventListener('click', e => {
+          const b = e.target.closest('[data-tb-tab]');
+          if (b) { state.toolboxTab = b.getAttribute('data-tb-tab'); renderToolbox(true); }
+        });
+        document.getElementById('toolbox-body').addEventListener('input', e => {
+          if (e.target.id === 'fx-jpy-in' || e.target.id === 'fx-rate-in') {
+            const r = parseFloat(document.getElementById('fx-rate-in').value) || 0.215;
+            state.jpyRate = r; saveProgress();
+            const jpy = parseFloat(document.getElementById('fx-jpy-in').value) || 0;
+            document.getElementById('fx-twd').textContent = 'NT$ ' + Math.round(jpy * r).toLocaleString();
+            document.getElementById('fx-taxfree').textContent = 'NT$ ' + Math.round(jpy / 1.1 * r).toLocaleString();
+          } else if (e.target.id === 'room-num-in') {
+            state.roomNumber = e.target.value; saveProgress();
           }
+        });
+        document.getElementById('toolbox-body').addEventListener('click', e => {
+          if (e.target.id === 'tf-add-btn') {
+            const v = parseInt(document.getElementById('tf-add-in').value, 10) || 0;
+            if (v > 0) { state.taxFreeCart += v; saveProgress(); renderToolbox(false); }
+          } else if (e.target.id === 'tf-clear-btn') {
+            state.taxFreeCart = 0; saveProgress(); renderToolbox(false);
+          } else if (e.target.id === 'exp-add-btn') {
+            const item = document.getElementById('exp-item-in').value.trim() || '消費';
+            const jpy = parseInt(document.getElementById('exp-jpy-in').value, 10) || 0;
+            const pay = document.getElementById('exp-pay-in').value;
+            if (jpy > 0) { state.expenses.unshift({ item, jpy, pay }); saveProgress(); renderToolbox(false); }
+          } else if (e.target.hasAttribute('data-del-exp')) {
+            state.expenses.splice(parseInt(e.target.getAttribute('data-del-exp'), 10), 1); saveProgress(); renderToolbox(false);
+          } else if (e.target.closest('[data-jp-idx]')) {
+            const c = JP_CARDS[parseInt(e.target.closest('[data-jp-idx]').getAttribute('data-jp-idx'), 10)];
+            document.getElementById('jpcard-zh').textContent = c.zh;
+            document.getElementById('jpcard-jp').textContent = c.jp;
+            document.getElementById('jpcard-kana').textContent = c.kana;
+            document.getElementById('jpcard-modal').classList.remove('hidden');
+          } else if (e.target.id === 'tb-dark-btn') {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark-mode', state.darkMode);
+            if (BASEMAPS[state.basemapIndex].engine === 'svg') renderSvgMap();
+            renderToolbox(false);
+          } else if (e.target.id === 'tb-sync-btn') {
+            try {
+              const code = btoa(unescape(encodeURIComponent(JSON.stringify({ d: state.dayIdx, cq: state.completedQuests, cs: state.completedSides }))));
+              const url = window.location.origin + window.location.pathname + '?sync=' + encodeURIComponent(code);
+              copyTextSafe(url);
+              showToast('✅ 已複製進度連結，直接貼到 LINE 分享！', true);
+            } catch (err) { showToast('複製失敗，請再試一次', false); }
+          } else if (e.target.id === 'tb-cert-btn') {
+            document.getElementById('toolbox-modal').classList.add('hidden'); openCertModal();
+          } else if (e.target.id === 'tb-reset-btn') {
+            document.getElementById('toolbox-modal').classList.add('hidden');
+            document.getElementById('reset-modal').classList.remove('hidden');
+          }
+        });
+        document.getElementById('toolbox-body').addEventListener('change', e => {
+          if (e.target.classList.contains('pack-cb')) {
+            const pid = e.target.getAttribute('data-pack-id');
+            if (e.target.checked) state.packing[pid] = true; else delete state.packing[pid];
+            saveProgress(); renderToolbox(false);
+          }
+        });
+
+        document.getElementById('close-jpcard-btn').addEventListener('click', () => document.getElementById('jpcard-modal').classList.add('hidden'));
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          state.dayIdx = 0; state.questIdx = 0; state.completedQuests = {}; state.completedSides = {};
+          saveProgress(); document.getElementById('reset-modal').classList.add('hidden');
+          updateStatusHeader(); renderDayPills(); renderHud();
+          if (BASEMAPS[state.basemapIndex].engine === 'leaflet') renderLeafletMap(true, false, true);
+          else renderSvgMap();
           showToast('🔄 已重置所有冒險進度', false);
         });
       }
 
-      // ================= 11. 啟動初始化 =================
+      // ================= 13. 啟動初始化 =================
       document.addEventListener('DOMContentLoaded', () => {
-        const avatarBox = document.getElementById('header-family-avatar');
-        if (avatarBox) {
-          avatarBox.innerHTML = '<div class="scale-[0.44] origin-center">' + getFamilySvgMarkup() + '</div>';
-        }
-        loadProgress();
-        bindEvents();
-        updateStatusHeader();
-        renderDayPills();
-        renderHud();
-
-        if (initLeafletEngine()) {
-          applyBasemap(0, false);
-        } else {
-          applyBasemap(2, false);
+        try {
+          const av = document.getElementById('header-family-avatar');
+          if (av) av.innerHTML = '<div class="scale-[0.44] origin-center">' + getFamilySvgMarkup('hdr') + '</div>';
+          loadProgress();
+          bindEvents();
+          updateStatusHeader();
+          renderDayPills();
+          renderHud();
+          if (initLeaflet()) applyBasemap(0, false);
+          else applyBasemap(2, false);
+        } catch (err) {
+          console.error(err);
         }
       });
     })();
